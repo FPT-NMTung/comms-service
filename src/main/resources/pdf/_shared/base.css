@@ -1,0 +1,41 @@
+@page { size: A4; margin: 16mm 16mm 20mm 16mm; }
+body { font-family: Body; font-size: 11pt; line-height: 1.5; color: #1f2937; margin: 0; }
+p { margin: 0 0 6pt 0; }
+.head { width: 100%; border-collapse: collapse; border-bottom: 0.75pt solid #d1d5db; margin-bottom: 14pt; }
+.head td { vertical-align: top; padding: 0 0 8pt 0; }
+.head-right { text-align: right; width: 22%; }
+.brand { border-collapse: collapse; }
+.brand td { padding: 0; vertical-align: middle; }
+.brand .brand-logo { padding-right: 14pt; }
+.logo { height: 20pt; }
+.co-name { font-weight: bold; font-size: 10pt; color: #111827; }
+.co-line { font-size: 7.5pt; color: #6b7280; line-height: 1.4; }
+.form-no { font-size: 7.5pt; color: #6b7280; }
+.doc-no { font-weight: bold; font-size: 9.5pt; color: #1f2a44; }
+.nation { text-align: center; margin-bottom: 14pt; }
+.nation-1 { font-weight: bold; font-size: 9pt; color: #111827; }
+.nation-2 { font-weight: bold; font-size: 8.5pt; color: #111827; text-decoration: underline; }
+h1 { text-align: center; font-size: 17pt; margin: 6pt 0 2pt 0; color: #1f2a44; letter-spacing: 1pt; }
+.date { text-align: center; font-style: italic; color: #6b7280; font-size: 8.5pt; margin-bottom: 12pt; }
+.to { margin-bottom: 8pt; }
+.fields { border-collapse: collapse; margin-bottom: 10pt; width: 100%; }
+.fields td { padding: 2pt 0; vertical-align: top; }
+.f-label { width: 24%; color: #6b7280; }
+.f-value { font-weight: bold; color: #111827; }
+.section { margin-top: 10pt; }
+h2 { font-size: 10pt; margin: 0 0 4pt 0; color: #1f2a44; }
+h3 { font-size: 8.5pt; margin: 0 0 3pt 0; color: #1f4e8c; letter-spacing: 0.5pt; }
+.hl { border: 0.75pt solid #d1d5db; border-radius: 6pt; background-color: #f3f4f6; padding: 8pt 12pt; margin: 4pt 0 8pt 0; }
+.hl-label { color: #6b7280; font-size: 8.5pt; }
+.hl-value { font-weight: bold; font-size: 15pt; color: #111827; }
+.hl-note { font-style: italic; color: #6b7280; font-size: 8.5pt; }
+ul { margin: 0; padding-left: 14pt; }
+li { margin: 0; font-size: 8.5pt; color: #374151; }
+.signers { width: 100%; margin-top: 36pt; border-collapse: collapse; page-break-inside: avoid; }
+.signers td { text-align: center; vertical-align: top; width: 33%; padding: 0 6pt; }
+.role { font-weight: bold; font-size: 7.5pt; color: #1f2a44; letter-spacing: 0.4pt; margin-bottom: 6pt; }
+.stamp { border: 1pt solid #2c4a8a; border-radius: 6pt; padding: 8pt 6pt 6pt 6pt; color: #2c4a8a; margin: 0 14pt; }
+.st-status { font-weight: bold; font-size: 9.5pt; }
+.st-time { font-size: 7.5pt; }
+.st-code { font-size: 6.5pt; color: #6b7280; height: 10pt; }
+.sg-name { margin-top: 5pt; font-size: 8.5pt; color: #111827; }

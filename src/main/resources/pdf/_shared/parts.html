@@ -1,0 +1,44 @@
+<div xmlns:th="http://www.thymeleaf.org">
+
+  <!-- Letterhead: logo and company on the left, form number and document number on the right. Needs d.company, d.header_right and ${logo}. -->
+  <table class="head" th:fragment="header">
+    <tr>
+      <td class="head-left">
+        <table class="brand">
+          <tr>
+            <td class="brand-logo"><img class="logo" th:src="${logo}" alt=""/></td>
+            <td>
+              <div class="co-name" th:text="${d.company?.name}"></div>
+              <div class="co-line" th:each="l : ${d.company?.lines}" th:text="${l}"></div>
+            </td>
+          </tr>
+        </table>
+      </td>
+      <td class="head-right">
+        <div class="form-no" th:text="${d.header_right?.line}"></div>
+        <div class="doc-no" th:text="${d.header_right?.code}"></div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="nation" th:fragment="nation">
+    <div class="nation-1">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+    <div class="nation-2">Độc lập – Tự do – Hạnh phúc</div>
+  </div>
+
+  <!-- One electronic stamp per signer: role, status, time, optional code, name. Needs d.signers. -->
+  <table class="signers" th:fragment="signers" th:if="${!#lists.isEmpty(d.signers)}">
+    <tr>
+      <td th:each="s : ${d.signers}">
+        <div class="role" th:text="${s.role}"></div>
+        <div class="stamp">
+          <div class="st-status" th:text="${s.status}"></div>
+          <div class="st-time" th:text="${s.time}"></div>
+          <div class="st-code" th:text="${#strings.isEmpty(s.code) ? ' ' : s.code}"></div>
+        </div>
+        <div class="sg-name" th:text="${s.name}"></div>
+      </td>
+    </tr>
+  </table>
+
+</div>

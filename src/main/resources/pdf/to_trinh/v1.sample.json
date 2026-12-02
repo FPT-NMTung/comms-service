@@ -1,0 +1,38 @@
+{
+  "company": {
+    "name": "CÔNG TY CỔ PHẦN BOLT HOLDINGS",
+    "lines": ["Số 18 Lạch Tray, TP. Hải Phòng · MST 0201 998 765 · ĐT 0225 3 868 868"]
+  },
+  "header_right": {"line": "Mẫu nội bộ BH-TTR", "code": "TTR-2610-0012"},
+  "title": "TỜ TRÌNH",
+  "date_line": "Hải Phòng, ngày 17 tháng 11 năm 2026",
+  "to": "Ban Giám đốc Công ty",
+  "fields": [
+    {"label": "Người đề nghị", "value": "Bùi Khánh Linh – Trưởng phòng Hành chính"},
+    {"label": "Bộ phận", "value": "Hành chính – Nhân sự"},
+    {"label": "Về việc", "value": "Tờ trình nâng cấp phòng họp tầng 5"},
+    {"label": "Dự án", "value": "Nâng cấp phòng họp tầng 5"}
+  ],
+  "sections": [
+    {
+      "heading": "1. SỰ CẦN THIẾT",
+      "paragraphs": ["Hai phòng họp lớn tầng 5 dùng thiết bị từ 2018, camera và micro hỏng thường xuyên, ảnh hưởng các cuộc họp trực tuyến với đối tác. Đề nghị thay đồng bộ thiết bị hội nghị, bàn ghế và bổ sung màn LED sảnh lễ tân."]
+    },
+    {
+      "heading": "2. DỰ TOÁN VÀ NGUỒN KINH PHÍ",
+      "highlight": {"label": "Số tiền:", "value": "420.000.000 đồng", "note": "Bằng chữ: Bốn trăm hai mươi triệu đồng chẵn"},
+      "paragraphs": ["Nguồn kinh phí: Ngân sách CAPEX 2026 – khối văn phòng."]
+    },
+    {
+      "heading": "3. KIẾN NGHỊ",
+      "paragraphs": ["Kính trình Ban Giám đốc xem xét, phê duyệt để triển khai các bước mua sắm tiếp theo theo quy chế."]
+    }
+  ],
+  "attachments": {"heading": "CHỨNG TỪ KÈM THEO", "items": ["Tờ trình: To-trinh-12-TTr-HCNS-ban-ky.jpg"]},
+  "signers": [
+    {"role": "NGƯỜI ĐỀ NGHỊ", "status": "ĐÃ KÝ", "time": "14:18 17/11/2026", "code": "", "name": "Bùi Khánh Linh"},
+    {"role": "KẾ TOÁN TRƯỞNG", "status": "ĐÃ DUYỆT", "time": "15:53 17/11/2026", "code": "Mã ký CDB61934", "name": "Phạm Đức Long"},
+    {"role": "GIÁM ĐỐC TÀI CHÍNH", "status": "ĐÃ DUYỆT", "time": "17:28 17/11/2026", "code": "Mã ký BE8461A9", "name": "Võ Thanh Mai"}
+  ],
+  "footer": "Phê duyệt điện tử trên Bolt Approval · mã xác thực FFA6239D"
+}

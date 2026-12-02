@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${d.title}">Tờ trình</title>
+  <style th:utext="${css}"></style>
+</head>
+<body>
+
+  <div th:replace="~{_shared/parts :: header}"></div>
+  <div th:replace="~{_shared/parts :: nation}"></div>
+
+  <h1 th:text="${d.title}"></h1>
+  <p class="date" th:text="${d.date_line}"></p>
+  <p class="to" th:if="${!#strings.isEmpty(d.to)}">Kính gửi: <b th:text="${d.to}"></b></p>
+
+  <table class="fields" th:if="${!#lists.isEmpty(d.fields)}">
+    <tr th:each="f : ${d.fields}">
+      <td class="f-label" th:text="${f.label + ':'}"></td>
+      <td class="f-value" th:text="${f.value}"></td>
+    </tr>
+  </table>
+
+  <div class="section" th:each="s : ${d.sections}">
+    <h2 th:text="${s.heading}"></h2>
+    <div class="hl" th:if="${s.highlight != null}">
+      <div class="hl-label"><span th:text="${s.highlight.label}"></span> <span class="hl-value" th:text="${s.highlight.value}"></span></div>
+      <div class="hl-note" th:if="${!#strings.isEmpty(s.highlight.note)}" th:text="${s.highlight.note}"></div>
+    </div>
+    <p th:each="p : ${s.paragraphs}" th:text="${p}"></p>
+  </div>
+
+  <div class="section" th:if="${d.attachments != null and !#lists.isEmpty(d.attachments.items)}">
+    <h3 th:text="${d.attachments.heading}"></h3>
+    <ul><li th:each="i : ${d.attachments.items}" th:text="${i}"></li></ul>
+  </div>
+
+  <div th:replace="~{_shared/parts :: signers}"></div>
+
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${d.title}">Tờ trình</title>
+  <style th:utext="${css}"></style>
+  <style>
+    .hd { width: 100%; border-collapse: collapse; margin-bottom: 12pt; }
+    .hd td { vertical-align: top; text-align: center; padding: 0; }
+    .hd .hd-left { width: 40%; }
+    .hd .hd-right { width: 60%; }
+    .hd .co { font-weight: bold; font-size: 10.5pt; color: #111827; }
+    .hd .ln { font-size: 9pt; color: #111827; }
+    .hd .dt { font-style: italic; font-size: 9pt; color: #374151; margin-top: 4pt; }
+    .subject { text-align: center; font-style: italic; color: #374151; margin-bottom: 12pt; }
+    .info { border-collapse: collapse; width: 100%; margin-bottom: 8pt; }
+    .info td { padding: 4pt 6pt; vertical-align: top; border-bottom: 0.5pt solid #e5e7eb; }
+    .info .k { width: 24%; font-weight: bold; color: #111827; }
+    .bar { background-color: #eceef1; padding: 4pt 6pt; margin: 10pt 0 6pt 0; font-weight: bold; font-size: 10pt; color: #111827; }
+  </style>
+</head>
+<body>
+
+  <table class="hd">
+    <tr>
+      <td class="hd-left">
+        <div class="co" th:text="${d.company?.name}"></div>
+        <div class="ln" th:each="l : ${d.company?.lines}" th:text="${l}"></div>
+      </td>
+      <td class="hd-right">
+        <div th:replace="~{_shared/parts :: nation}"></div>
+        <div class="dt" th:text="${d.date_line}"></div>
+      </td>
+    </tr>
+  </table>
+
+  <h1 th:text="${d.title}"></h1>
+  <p class="subject" th:text="${d.subject}"></p>
+
+  <table class="info" th:if="${!#lists.isEmpty(d.fields)}">
+    <tr th:each="f : ${d.fields}">
+      <td class="k" th:text="${f.label}"></td>
+      <td th:text="${f.value}"></td>
+    </tr>
+  </table>
+
+  <div th:each="s : ${d.sections}">
+    <div class="bar" th:text="${s.heading}"></div>
+    <p th:each="p : ${s.paragraphs}" th:text="${p}"></p>
+  </div>
+
+  <div class="section" th:if="${d.attachments != null and !#lists.isEmpty(d.attachments.items)}">
+    <div class="bar" th:text="${d.attachments.heading}"></div>
+    <ul><li th:each="i : ${d.attachments.items}" th:text="${i}"></li></ul>
+  </div>
+
+  <div th:replace="~{_shared/parts :: signers}"></div>
+
+</body>
+</html>

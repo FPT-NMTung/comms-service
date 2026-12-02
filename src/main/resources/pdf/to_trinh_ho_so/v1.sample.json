@@ -1,0 +1,21 @@
+{
+  "company": {"name": "CÔNG TY CỔ PHẦN STELLAR", "lines": ["Số: 0125/2026/TTr-STL", "Mã hồ sơ: HS-2026-01234"]},
+  "date_line": "Hải Phòng, ngày 18 tháng 11 năm 2026",
+  "title": "TỜ TRÌNH",
+  "subject": "V/v Phê duyệt Phương án Kiến trúc (PAKT): phương án kiến trúc khối tháp A, B",
+  "fields": [
+    {"label": "Kính gửi", "value": "Chủ tịch HĐQT"},
+    {"label": "Dự án", "value": "SLV-02 – Khu nhà ở Stellar Park (minh họa)"},
+    {"label": "Luồng duyệt", "value": "DG.04 – Phê duyệt Phương án Kiến trúc (PAKT) · phiên bản 1 · lần trình 1"},
+    {"label": "Phòng trình / người lập", "value": "P.TKYT / Trần Thu Hà, Kiến trúc sư chủ trì"}
+  ],
+  "sections": [
+    {"heading": "1. Căn cứ", "paragraphs": ["HS-2026-00812 DG.02a Chỉ tiêu định hướng, duyệt 05/10/2026 (giới hạn chỉ tiêu dưới đây). HS-2026-00877 DG.03 Chốt phương án ý tưởng, duyệt 20/10/2026. Kết quả AT-001 Triển khai PAKT nộp 14/11/2026."]},
+    {"heading": "2. Nội dung trình", "paragraphs": ["Hai khối tháp 25 tầng trên khối đế 3 tầng thương mại. So với Concept, phương án giảm mật độ xây dựng 2% để tăng cây xanh nội khu, giảm 20 căn, giữ nguyên tầng cao. Hiệu suất sàn bán được thấp hơn mục tiêu 0,3 điểm % do mở rộng sảnh khối B."]}
+  ],
+  "signers": [
+    {"role": "NGƯỜI LẬP", "status": "ĐÃ KÝ", "time": "09:12 18/11/2026", "code": "", "name": "Trần Thu Hà"},
+    {"role": "TRƯỞNG PHÒNG", "status": "ĐÃ DUYỆT", "time": "10:40 18/11/2026", "code": "Mã ký A1B2C3D4", "name": "Nguyễn Văn An"}
+  ],
+  "footer": "Phê duyệt điện tử trên Bolt Approval · mã xác thực 1A2B3C4D"
+}
