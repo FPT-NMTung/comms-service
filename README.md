@@ -42,6 +42,8 @@ Phân loại lỗi:
 
 Chưa dùng `/worker/notification/email-queue`: cửa đó không tự gửi lại khi lỗi và không báo kết quả, trong khi service này đã có hàng đợi và thử lại riêng.
 
+**`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data}`; dựng PDF từ mẫu và ghi vào thư mục `FILES_DIR` (mặc định `./files`), cùng tên thì ghi đè nên thử lại không sao. Chưa gửi đi đâu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
+
 Cần `NOTIFICATION_URL` và `NOTIFICATION_KEY`; thiếu một trong hai thì hai kênh này tắt và dòng vẫn nằm `PENDING`. Gốc URL từng môi trường và khoá xem trong tài liệu trên (khoá chỉ đặt vào biến môi trường hoặc `.env`, không vào repo). Thêm kênh: viết `OutboxHandler` mới (`channel()` + `handle()`), ném `IntegrationException.retryable/permanent` khi lỗi.
 
 ## Tạo PDF (tờ trình và các mẫu khác)
@@ -81,7 +83,7 @@ src/main/resources/pdf/
 
 Quốc hiệu và tiêu ngữ cố định trong mẫu; logo ở `src/main/resources/logo/bolt-holdings.png`.
 
-Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-italic` (mặc định `classpath:fonts/TimesNewRoman-{Regular,Bold,Italic}.ttf`, **chưa có trong repo**: copy `times.ttf`, `timesbd.ttf`, `timesi.ttf` từ `C:WindowsFonts` vào `src/main/resources/fonts/` với đúng tên đó, hoặc trỏ tới file khác bằng `file:/đường/dẫn.ttf`). Thiếu font thì lỗi dứt khoát. Test dùng Times New Roman của Windows.
+Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-italic` (mặc định `classpath:fonts/TimesNewRoman-{Regular,Bold,Italic}.ttf`, đã có trong `src/main/resources/fonts/`, chép từ `times.ttf`, `timesbd.ttf`, `timesi.ttf` của Windows; muốn dùng font khác thì trỏ tới `file:/đường/dẫn.ttf`). Thiếu font thì lỗi dứt khoát. Test dùng Times New Roman của Windows.
 
 Chưa nối vào outbox: chờ handler CMS (tạo file, upload, tạo văn bản).
 
@@ -99,6 +101,7 @@ Chưa nối vào outbox: chờ handler CMS (tạo file, upload, tạo văn bản
 | `OUTBOX_RETRY_DELAY` / `OUTBOX_MAX_RETRY_DELAY` | `10s` / `1h` | Backoff |
 | `OUTBOX_LOCK_TIMEOUT` | `5m` | Hạn khoá dòng đang xử lý |
 | `NOTIFICATION_URL` / `NOTIFICATION_KEY` | trống | Notification service |
+| `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo |
 
 Database cần bảng theo `approval/database/table/outbox.sql`; service chỉ đọc và cập nhật dòng, không tạo bảng.
 

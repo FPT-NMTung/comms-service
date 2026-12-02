@@ -32,13 +32,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.com.boltx.comms.integration.common.IntegrationException;
 
-class DocumentPdfTests {
+public class DocumentPdfTests {
 
 	static final JsonMapper JSON = JsonMapper.builder().build();
 	static final Pattern SAMPLE = Pattern.compile("pdf/([a-z0-9_]+)/v(\\d+)\\.sample\\.json$");
 
 	// Vietnamese-capable fonts: Times New Roman from Windows on a dev machine; the service ships its own copy.
-	static PdfService pdf() {
+	public static PdfService pdf() {
 		File dir = new File("C:/Windows/Fonts");
 		assumeTrue(new File(dir, "times.ttf").exists(), "no Times New Roman on this machine");
 		return new PdfService(new PdfProperties(new FileSystemResource(new File(dir, "times.ttf")),

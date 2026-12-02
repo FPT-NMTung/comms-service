@@ -38,6 +38,9 @@ app:
     max-retry-delay: ${OUTBOX_MAX_RETRY_DELAY:1h}
     # Every row of a batch is sent at once, so this only has to outlast the slowest single call (60s for e-mail).
     lock-timeout: ${OUTBOX_LOCK_TIMEOUT:5m}
+  # Folder for the files the FILE channel generates (until they are sent somewhere).
+  files:
+    output-dir: ${FILES_DIR:./files}
   # Blank url or key: the EMAIL and NOTIFICATION channels stay off and their rows are left in the table.
   integrations:
     notification:
