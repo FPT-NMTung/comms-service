@@ -1,8 +1,6 @@
 package vn.com.boltx.comms.integration.cms;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -42,11 +40,13 @@ public class CmsDocuments {
 		String get(String key);
 
 		/** A null value removes the key. */
-		void save(Map<String, String> changes);
+		void save(ObjectNode changes);
 
 	}
 
 	public static final String FOLDER_ID = "cms_folder_id";
+	/** Every level's folder, [{key, id}]: approval keeps the ids it needs (a legal entity's folder). */
+	public static final String FOLDER_PATH = "cms_folder_path";
 	public static final String FILE_ID = "cms_file_id";
 	public static final String DOCUMENT_ID = "cms_document_id";
 
@@ -82,19 +82,23 @@ public class CmsDocuments {
 		// A retry keeps the folder of the first try, even when the path would now resolve elsewhere (a new month).
 		String folderId = progress.get(FOLDER_ID);
 		if (folderId == null) {
+			List<CmsFolders.Resolved> path;
 			try {
-				folderId = folders.resolve(request.folder(), false);
+				path = folders.resolve(request.folder(), false);
 			}
 			catch (IntegrationException ex) {
 				folders.forget();
 				throw ex;
 			}
-			progress.save(Map.of(FOLDER_ID, folderId));
+			folderId = path.getLast().id();
+			ObjectNode changes = json.createObjectNode().put(FOLDER_ID, folderId);
+			changes.set(FOLDER_PATH, CmsFolders.pathNode(json, path));
+			progress.save(changes);
 		}
 		String fileId = progress.get(FILE_ID);
 		if (fileId == null) {
 			fileId = client.uploadFile(fileName, content);
-			progress.save(Map.of(FILE_ID, fileId));
+			progress.save(json.createObjectNode().put(FILE_ID, fileId));
 		}
 		// Only the CMS calls run under the lock; progress is saved outside it, so a lock never waits for a second
 		// database connection. A crash before DOCUMENT_ID is saved is found again by name on the retry.
@@ -113,7 +117,7 @@ public class CmsDocuments {
 			}
 			throw ex;
 		}
-		progress.save(Map.of(DOCUMENT_ID, saved.documentId()));
+		progress.save(json.createObjectNode().put(DOCUMENT_ID, saved.documentId()));
 		log.info("CMS: {} văn bản {} ({}) trong thư mục {}, file {}", saved.updated() ? "cập nhật" : "tạo", name,
 				saved.documentId(), folderId, fileId);
 		return new Result(folderId, fileId, saved.documentId());
@@ -145,10 +149,7 @@ public class CmsDocuments {
 			log.warn("CMS: không xoá được file {}: {}", fileId, ex.getMessage());
 			return;
 		}
-		Map<String, String> clear = new HashMap<>();
-		clear.put(FILE_ID, null);
-		clear.put(FOLDER_ID, null);
-		progress.save(clear);
+		progress.save(json.createObjectNode().putNull(FILE_ID).putNull(FOLDER_ID).putNull(FOLDER_PATH));
 	}
 
 }

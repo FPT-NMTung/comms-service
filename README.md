@@ -73,14 +73,14 @@ Chạy song song không tạo trùng:
 
 - Mỗi tầng thư mục tìm-hoặc-tạo dưới khoá advisory của Postgres theo đường dẫn khoá (`pg_try_advisory_lock(hashtext('cms-folder:/LE:…/PROJECTS/…'))`). Hai file cùng vào một thư mục mới thì bên sau chờ rồi dùng lại; thư mục khác nhau không chờ nhau. Khoá giữ trên một kết nối riêng (không mở giao dịch), chờ tối đa `lockWait` (60s) rồi thử lại sau.
 - Tìm-rồi-tạo văn bản chạy dưới khoá `cms-doc:<folder_id>/<tên>`.
-- Mỗi id CMS trả về được ghi ngay vào cột `state` của dòng outbox: `cms_folder_id`, `cms_file_id`, `cms_document_id`. Thử lại thì bỏ qua bước đã xong: đã có `cms_document_id` thì không gọi gì, đã có `cms_file_id` thì không tải lại, đã có `cms_folder_id` thì dùng lại thư mục đó.
+- Mỗi id CMS trả về được ghi ngay vào cột `state` của dòng outbox: `cms_folder_id`, `cms_folder_path` (id thư mục của từng cấp, `[{key, id}]`), `cms_file_id`, `cms_document_id`. Thử lại thì bỏ qua bước đã xong: đã có `cms_document_id` thì không gọi gì, đã có `cms_file_id` thì không tải lại, đã có `cms_folder_id` thì dùng lại thư mục đó.
 - Tải file và ghi `state` nằm ngoài khoá; trong khoá chỉ có lời gọi CMS, nên một khoá không bao giờ phải chờ thêm kết nối database. Trong cùng một instance, các bên chờ cùng khoá xếp hàng trong bộ nhớ, chỉ bên đang giữ khoá chiếm một kết nối.
 - CMS từ chối rõ ràng khi tạo văn bản (4xx): xoá file vừa tải (`DELETE /files/{id}`), dòng `FAILED`. Lỗi 5xx hoặc mất phản hồi: giữ file (văn bản có thể đã trỏ tới nó), lần sau tìm văn bản theo tên rồi cập nhật.
 - Chưa có bảng ghép (`cms_folder`, `cms_document`): CMS là nơi ghi nhận cái gì đã có, comms nhớ thư mục đã tìm trong bộ nhớ đến khi có bước lỗi.
 
 Approval đọc id văn bản ở `approval.outbox.state->>'cms_document_id'` (dòng `DONE`).
 
-**`CMS`** (loại `ENSURE_FOLDER`): payload `{cms: {folder: [...]}}`, cùng dạng như trên. Tìm hoặc tạo (hoặc đổi tên) đường thư mục, ghi id thư mục cuối vào `state.cms_folder_id`. Approval ghi dòng này khi tạo hoặc đổi tên dự án; khi dòng thành `DONE`, trigger `outbox_apply_result` của approval chép id vào `project.cms_folder_id`, gốc cây hồ sơ dự án cho giao diện. Comms không ghi bảng nào của approval ngoài outbox. Chưa cấu hình CMS thì kênh này không chạy, dòng nằm chờ.
+**`CMS`** (loại `ENSURE_FOLDER`): payload `{cms: {folder: [...]}}`, cùng dạng như trên. Tìm hoặc tạo đường thư mục, chỉ đổi tên thư mục cuối (các cấp trên lấy tên lúc xếp việc, có thể đã cũ), ghi id thư mục cuối vào `state.cms_folder_id` và id từng cấp vào `state.cms_folder_path`. Approval ghi dòng này khi tạo hoặc đổi tên dự án và khi khởi động chuỗi; khi dòng thành `DONE`, trigger `outbox_apply_result` của approval chép id vào `project.cms_folder_id` / `chain.cms_folder_id`, và id cấp `LE:<id>` của mọi dòng (cả tờ trình) vào `legal_entity_cms`: gốc cây hồ sơ cho giao diện. Comms không ghi bảng nào của approval ngoài outbox. Chưa cấu hình CMS thì kênh này không chạy, dòng nằm chờ.
 
 Upload mất phản hồi (đã lên CMS nhưng không nhận được id) thì lần thử lại tải lên file mới: CMS không chống trùng `/files`, nên có thể còn một file mồ côi trong kho file của CMS (không gắn văn bản nào).
 

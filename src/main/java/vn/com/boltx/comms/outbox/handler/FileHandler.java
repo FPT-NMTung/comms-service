@@ -146,23 +146,16 @@ public class FileHandler implements OutboxHandler {
 		}
 
 		@Override
-		public void save(Map<String, String> changes) {
-			ObjectNode patch = json.createObjectNode();
-			changes.forEach((k, v) -> {
-				if (v == null) {
-					patch.putNull(k);
-				}
-				else {
-					patch.put(k, v);
-				}
-			});
-			if (!store.saveState(message, json.writeValueAsString(patch))) {
+		public void save(ObjectNode changes) {
+			if (!store.saveState(message, json.writeValueAsString(changes))) {
 				throw IntegrationException.retryable("Dòng outbox " + message.id() + " không còn là của mình (hết khoá)");
 			}
-			state.putAll(changes);
-			changes.forEach((k, v) -> {
-				if (v == null) {
-					state.remove(k);
+			changes.properties().forEach(e -> {
+				if (e.getValue().isNull()) {
+					state.remove(e.getKey());
+				}
+				else {
+					state.put(e.getKey(), e.getValue().asString(null));
 				}
 			});
 		}

@@ -11,6 +11,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import vn.com.boltx.comms.integration.cms.CmsClient.Folder;
 import vn.com.boltx.comms.integration.common.IntegrationException;
 
@@ -43,31 +45,46 @@ public class CmsFolders {
 		this.rootId = props.rootFolderId();
 	}
 
+	/** A level of a resolved path and the id of its folder. */
+	public record Resolved(String key, String id) {
+	}
+
 	/**
-	 * The id of the last folder of the path (the root for an empty path). {@code rename}: a folder found by its code
-	 * takes the name asked for. Only the work that names a folder (ENSURE_FOLDER) renames; a file's path was named when
-	 * it was queued and may be older than the folder's current name.
+	 * The folder of every level of the path, top level first. {@code rename}: the last folder, when found by its code,
+	 * takes the name asked for. Only the work that names that folder (ENSURE_FOLDER) renames it, and never the levels
+	 * above: those names were taken when the row was queued and may be older than the folders' current names.
 	 */
-	public String resolve(List<Level> path, boolean rename) {
+	public List<Resolved> resolve(List<Level> path, boolean rename) {
 		String parentId = rootId;
 		int parentLevel = rootLevel();
 		StringBuilder key = new StringBuilder();
-		for (Level level : path) {
+		List<Resolved> out = new ArrayList<>(path.size());
+		for (int i = 0; i < path.size(); i++) {
+			Level level = path.get(i);
+			boolean renameThis = rename && i == path.size() - 1;
 			key.append('/').append(level.key());
 			String pathKey = key.toString();
 			String name = CmsNames.folder(level.name());
 			Folder folder = known.get(pathKey);
-			if (folder == null || (rename && !folder.name().equals(name))) {
+			if (folder == null || (renameThis && !folder.name().equals(name))) {
 				String pid = parentId;
 				int plevel = parentLevel;
 				folder = locks.withLock("cms-folder:" + pathKey,
-						() -> findOrCreate(pid, plevel, level, name, rename));
+						() -> findOrCreate(pid, plevel, level, name, renameThis));
 				known.put(pathKey, folder);
 			}
+			out.add(new Resolved(level.key(), folder.id()));
 			parentId = folder.id();
 			parentLevel = folder.level();
 		}
-		return parentId;
+		return out;
+	}
+
+	/** The path's ids as the outbox row keeps them (cms_folder_path): [{key, id}], top level first. */
+	public static ArrayNode pathNode(JsonMapper json, List<Resolved> path) {
+		ArrayNode out = json.createArrayNode();
+		path.forEach(r -> out.addObject().put("key", r.key()).put("id", r.id()));
+		return out;
 	}
 
 	/** The levels of a payload's {@code cms.folder}: [{key, code?, name}], top level first. */

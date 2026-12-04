@@ -118,13 +118,13 @@ class CmsDocumentsTests {
 		}
 
 		@Override
-		public void save(Map<String, String> changes) {
-			changes.forEach((k, v) -> {
-				if (v == null) {
-					state.remove(k);
+		public void save(ObjectNode changes) {
+			changes.properties().forEach(e -> {
+				if (e.getValue().isNull()) {
+					state.remove(e.getKey());
 				}
 				else {
-					state.put(k, v);
+					state.put(e.getKey(), e.getValue().isString() ? e.getValue().asString() : e.getValue().toString());
 				}
 			});
 		}
@@ -163,6 +163,11 @@ class CmsDocumentsTests {
 		assertThat(doc.path("document_number").asString()).isEqualTo("PD2026-000110");
 		assertThat(progress.state).containsEntry(CmsDocuments.DOCUMENT_ID, r.documentId())
 				.containsEntry(CmsDocuments.FILE_ID, r.fileId());
+		JsonNode savedPath = json.readTree(progress.state.get(CmsDocuments.FOLDER_PATH));
+		assertThat(savedPath).hasSize(3);
+		assertThat(savedPath.get(0).path("key").asString()).isEqualTo("LE:1");
+		assertThat(folders.get(savedPath.get(0).path("id").asString()).name()).isEqualTo("BOLTX – Công ty Bolt X");
+		assertThat(savedPath.get(2).path("id").asString()).isEqualTo(r.folderId());
 	}
 
 	@Test
@@ -266,7 +271,8 @@ class CmsDocumentsTests {
 				.hasMessageContaining("menu_item không hợp lệ");
 		assertThat(files).isEmpty();
 		assertThat(count("POST /files")).isEqualTo(1);
-		assertThat(progress.state).doesNotContainKeys(CmsDocuments.FILE_ID, CmsDocuments.FOLDER_ID);
+		assertThat(progress.state).doesNotContainKeys(CmsDocuments.FILE_ID, CmsDocuments.FOLDER_ID,
+				CmsDocuments.FOLDER_PATH);
 	}
 
 	@Test
@@ -388,7 +394,11 @@ class CmsDocumentsTests {
 		handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "ENSURE_FOLDER", "project", UUID.randomUUID(),
 				row.formatted("Stellar Park"), "{}", 1));
 		F project = folders.values().stream().filter(f -> f.name().startsWith("SLV-02")).findFirst().orElseThrow();
-		assertThat(saved).containsExactly("{\"" + CmsDocuments.FOLDER_ID + "\":\"" + project.id() + "\"}");
+		JsonNode state = json.readTree(saved.getFirst());
+		assertThat(state.path(CmsDocuments.FOLDER_ID).asString()).isEqualTo(project.id());
+		assertThat(state.path(CmsDocuments.FOLDER_PATH).findValuesAsString("key")).containsExactly("LE:1", "PROJECTS",
+				"PRJ:9");
+		assertThat(state.path(CmsDocuments.FOLDER_PATH).get(2).path("id").asString()).isEqualTo(project.id());
 
 		handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "ENSURE_FOLDER", "project", UUID.randomUUID(),
 				row.formatted("Stellar Park 2"), "{}", 1));
@@ -398,6 +408,38 @@ class CmsDocumentsTests {
 
 		assertThatThrownBy(() -> handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "OTHER", null, null, "{}",
 				"{}", 1))).isInstanceOfSatisfying(IntegrationException.class, ex -> assertThat(ex.retryable()).isFalse());
+	}
+
+	@Test
+	void aChainFolderRenamesOnlyItselfNotTheProjectAbove() {
+		List<String> saved = Collections.synchronizedList(new ArrayList<>());
+		CmsHandler handler = new CmsHandler(cmsFolders, store(saved), json);
+		String project = """
+				{"cms": {"folder": [{"key": "LE:1", "code": "BOLTX", "name": "BOLTX – BoltX"},
+				                    {"key": "PROJECTS", "name": "Dự án"},
+				                    {"key": "PRJ:9", "code": "SLV-02", "name": "SLV-02 – %s"}]}}""";
+		String chain = """
+				{"cms": {"folder": [{"key": "LE:1", "code": "BOLTX", "name": "BOLTX – BoltX"},
+				                    {"key": "PROJECTS", "name": "Dự án"},
+				                    {"key": "PRJ:9", "code": "SLV-02", "name": "SLV-02 – %s"},
+				                    {"key": "CHAIN:4", "code": "LU2026-000004", "name": "LU2026-000004 – %s"}]}}""";
+		handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "ENSURE_FOLDER", "project", UUID.randomUUID(),
+				project.formatted("Stellar Park 2"), "{}", 1));
+		cmsFolders.forget();
+
+		handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "ENSURE_FOLDER", "chain", UUID.randomUUID(),
+				chain.formatted("Stellar Park", "Chuỗi A"), "{}", 1));
+		handler.handle(new OutboxMessage(UUID.randomUUID(), "CMS", "ENSURE_FOLDER", "chain", UUID.randomUUID(),
+				chain.formatted("Stellar Park", "Chuỗi B"), "{}", 1));
+
+		assertThat(folders.values()).extracting(F::name).contains("SLV-02 – Stellar Park 2", "LU2026-000004 – Chuỗi B")
+				.doesNotContain("SLV-02 – Stellar Park", "LU2026-000004 – Chuỗi A");
+		assertThat(folders).hasSize(5);
+		JsonNode last = json.readTree(saved.getLast());
+		F chainFolder = folders.values().stream().filter(f -> f.name().startsWith("LU2026")).findFirst().orElseThrow();
+		assertThat(last.path(CmsDocuments.FOLDER_ID).asString()).isEqualTo(chainFolder.id());
+		assertThat(last.path(CmsDocuments.FOLDER_PATH).findValuesAsString("key")).containsExactly("LE:1", "PROJECTS",
+				"PRJ:9", "CHAIN:4");
 	}
 
 	@Test
@@ -487,7 +529,7 @@ class CmsDocumentsTests {
 		}
 
 		@Override
-		public void save(Map<String, String> changes) {
+		public void save(ObjectNode changes) {
 			try (var c = ds.getConnection(); var st = c.createStatement()) {
 				st.execute("select 1");
 			}
