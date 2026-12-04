@@ -121,6 +121,9 @@ public class ExternalHttp {
 	private IntegrationException failure(int status, JsonNode node, String raw) {
 		String detail = node.path("error").asString(null);
 		if (detail == null) {
+			detail = node.path("errors").path(0).path("message").asString(null);
+		}
+		if (detail == null) {
 			detail = raw.isBlank() ? "HTTP " + status : "HTTP " + status + ": " + abbreviate(raw);
 		}
 		boolean retryable = status >= 500 || status == 401 || status == 403 || status == 408 || status == 429;

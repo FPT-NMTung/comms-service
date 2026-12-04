@@ -18,4 +18,7 @@ public interface OutboxStore {
 
 	boolean markFailed(OutboxMessage message, String error);
 
+	/** Merges {@code patch} (a JSON object; a null value removes the key) into the row's state. */
+	boolean saveState(OutboxMessage message, String patch);
+
 }

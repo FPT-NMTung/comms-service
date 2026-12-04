@@ -47,6 +47,13 @@ app:
       url: ${NOTIFICATION_URL:}
       key: ${NOTIFICATION_KEY:}
       source-service: ${NOTIFICATION_SOURCE_SERVICE:comms}
+    # Blank url, token or root folder: the FILE channel writes PDFs to FILES_DIR instead of CMS.
+    cms:
+      url: ${CMS_URL:}
+      token: ${CMS_TOKEN:}
+      root-folder-id: ${CMS_ROOT_FOLDER_ID:}
+      doc-type: ${CMS_DOC_TYPE:PUBLIC}
+      read-timeout: ${CMS_READ_TIMEOUT:20s}
 
 management:
   endpoints:

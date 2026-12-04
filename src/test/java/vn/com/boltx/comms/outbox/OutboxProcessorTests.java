@@ -58,6 +58,12 @@ class OutboxProcessorTests {
 			return ownsRows;
 		}
 
+		@Override
+		public boolean saveState(OutboxMessage message, String patch) {
+			events.add("state " + patch);
+			return ownsRows;
+		}
+
 	}
 
 	static OutboxMessage message(String channel, int attempts) {

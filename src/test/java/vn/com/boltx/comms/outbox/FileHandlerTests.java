@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -31,10 +32,14 @@ class FileHandlerTests {
 				.put("file_name", fileName).set("data", sample));
 	}
 
+	private static FileHandler handler(Path dir) {
+		return new FileHandler(new DocumentService(new PdfTemplates(), vn.com.boltx.comms.document.DocumentPdfTests.pdf()),
+				JSON, new FileProperties(dir.toString()), new OutboxProcessorTests.FakeStore(), Optional.empty());
+	}
+
 	@Test
 	void writesThePdfAndSanitisesTheName(@TempDir Path dir) throws Exception {
-		FileHandler handler = new FileHandler(new DocumentService(new PdfTemplates(), vn.com.boltx.comms.document.DocumentPdfTests.pdf()),
-				JSON, new FileProperties(dir.toString()));
+		FileHandler handler = handler(dir);
 
 		handler.handle(row("GENERATE_PDF", payload("PD2026/000001.pdf")));
 		handler.handle(row("GENERATE_PDF", payload("PD2026/000001.pdf")));
@@ -47,8 +52,7 @@ class FileHandlerTests {
 
 	@Test
 	void anUnknownTypeOrTemplateIsAFinalError(@TempDir Path dir) throws Exception {
-		FileHandler handler = new FileHandler(new DocumentService(new PdfTemplates(), vn.com.boltx.comms.document.DocumentPdfTests.pdf()),
-				JSON, new FileProperties(dir.toString()));
+		FileHandler handler = handler(dir);
 
 		assertThatThrownBy(() -> handler.handle(row("OTHER", payload("a.pdf")))).isInstanceOfSatisfying(
 				IntegrationException.class, ex -> assertThat(ex.retryable()).isFalse());

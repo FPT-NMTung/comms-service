@@ -90,6 +90,15 @@ public class OutboxRepository implements OutboxStore {
 				.param("id", message.id()).param("attempts", message.attempts()).param("error", cut(error)).update() > 0;
 	}
 
+	@Override
+	public boolean saveState(OutboxMessage message, String patch) {
+		return jdbc.sql("""
+				update %s set state = jsonb_strip_nulls(state || cast(:patch as jsonb)), updated_at = now()
+				 where id = :id and status = 'PROCESSING' and attempts = :attempts
+				""".formatted(table))
+				.param("id", message.id()).param("attempts", message.attempts()).param("patch", patch).update() > 0;
+	}
+
 	private static String cut(String s) {
 		if (s == null) {
 			return null;

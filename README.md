@@ -12,7 +12,7 @@ Java 21, Spring Boot 4.1, cùng khung với `approval/gateway` (`ApiResponse`, `
    - thành công: `DONE`
    - lỗi tạm (mạng, 5xx, 401/403/429): `PENDING` + `next_attempt_at` lùi theo cấp số nhân (`OUTBOX_RETRY_DELAY` × 2^n, tối đa `OUTBOX_MAX_RETRY_DELAY`)
    - lỗi cuối (notification từ chối nội dung) hoặc quá `OUTBOX_MAX_ATTEMPTS`: `FAILED`, lý do ở `last_error`
-4. Dòng của kênh chưa có handler (ví dụ `CMS`) được để nguyên cho service khác.
+4. Dòng của kênh chưa có handler (ví dụ `CMS` khi chưa cấu hình CMS) được để nguyên.
 
 Gửi thông báo chống trùng theo `message_id` nên thử lại an toàn; gửi email thì không (xem mục Kênh).
 
@@ -42,7 +42,47 @@ Phân loại lỗi:
 
 Chưa dùng `/worker/notification/email-queue`: cửa đó không tự gửi lại khi lỗi và không báo kết quả, trong khi service này đã có hàng đợi và thử lại riêng.
 
-**`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data}`; dựng PDF từ mẫu và ghi vào thư mục `FILES_DIR` (mặc định `./files`), cùng tên thì ghi đè nên thử lại không sao. Chưa gửi đi đâu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
+**`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data, cms?}`; dựng PDF từ mẫu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
+
+- Chưa cấu hình CMS: ghi vào thư mục `FILES_DIR` (mặc định `./files`), cùng tên thì ghi đè nên thử lại không sao.
+- Có CMS (`CMS_URL`, `CMS_TOKEN`, `CMS_ROOT_FOLDER_ID`): đưa PDF thành văn bản trong kho tài liệu CMS, xem mục dưới.
+
+### Kho tài liệu CMS
+
+Comms là bên duy nhất ghi vào CMS (tạo thư mục, tải file, tạo văn bản). Approval quyết định tên và đường dẫn, gửi trong khối `cms` của payload:
+
+```json
+"cms": {
+  "folder": [
+    {"key": "LE:<legal_entity_id>", "code": "BOLTX", "name": "BOLTX – Công ty ..."},
+    {"key": "PROJECTS", "name": "Dự án"},
+    {"key": "PRJ:<project_id>", "code": "DA07", "name": "DA07 – Nhà máy A"}
+  ],
+  "name": "PD2026-000110 – Tờ trình ...",
+  "doc_type": "PUBLIC",
+  "fields": {"document_number": "PD2026-000110", "summary": "V/v ...", "issued_date": "2026-12-04"}
+}
+```
+
+- `folder`: các tầng dưới thư mục gốc `CMS_ROOT_FOLDER_ID`. `key` ổn định (theo id, không theo tên), dùng để khoá. Một tầng được tìm trong CMS theo đúng `name`, không thấy thì theo `code` ở đầu tên (tên đúng bằng `code`, hoặc `code – …` / `code - …` có dấu cách hai bên; `DEMO` không khớp `DEMO-27 – …`). Tìm theo `code` mà tên khác thì chỉ việc `CMS`/`ENSURE_FOLDER` mới đổi tên thư mục cho khớp; file (`FILE`) mang tên lúc xếp hàng, có thể cũ hơn, nên chỉ dùng thư mục tìm được chứ không đổi tên. Không thấy nữa thì tạo, `level` = tầng cha + 1. Tầng không có `code` mà đổi tên thì sẽ ra thư mục mới.
+- `name`: tên văn bản. Cùng thư mục, cùng tên thì cập nhật văn bản cũ (gắn file mới, CMS tự đưa file cũ vào thùng rác), không tạo văn bản thứ hai.
+- `doc_type`: mặc định `CMS_DOC_TYPE` (`PUBLIC`). `fields`: các trường khác của `update-document`.
+- Chưa có khối `cms` (payload hiện tại của approval): xếp tạm vào `Chưa phân loại/<yyyy-mm>` (không đặt theo tên công ty để khỏi trùng với thư mục pháp nhân của cây thật sau này), tên văn bản là `file_name` bỏ đuôi, `document_number` là `file_name` bỏ đuôi, `summary` là `data.subject`.
+
+Chạy song song không tạo trùng:
+
+- Mỗi tầng thư mục tìm-hoặc-tạo dưới khoá advisory của Postgres theo đường dẫn khoá (`pg_try_advisory_lock(hashtext('cms-folder:/LE:…/PROJECTS/…'))`). Hai file cùng vào một thư mục mới thì bên sau chờ rồi dùng lại; thư mục khác nhau không chờ nhau. Khoá giữ trên một kết nối riêng (không mở giao dịch), chờ tối đa `lockWait` (60s) rồi thử lại sau.
+- Tìm-rồi-tạo văn bản chạy dưới khoá `cms-doc:<folder_id>/<tên>`.
+- Mỗi id CMS trả về được ghi ngay vào cột `state` của dòng outbox: `cms_folder_id`, `cms_file_id`, `cms_document_id`. Thử lại thì bỏ qua bước đã xong: đã có `cms_document_id` thì không gọi gì, đã có `cms_file_id` thì không tải lại, đã có `cms_folder_id` thì dùng lại thư mục đó.
+- Tải file và ghi `state` nằm ngoài khoá; trong khoá chỉ có lời gọi CMS, nên một khoá không bao giờ phải chờ thêm kết nối database. Trong cùng một instance, các bên chờ cùng khoá xếp hàng trong bộ nhớ, chỉ bên đang giữ khoá chiếm một kết nối.
+- CMS từ chối rõ ràng khi tạo văn bản (4xx): xoá file vừa tải (`DELETE /files/{id}`), dòng `FAILED`. Lỗi 5xx hoặc mất phản hồi: giữ file (văn bản có thể đã trỏ tới nó), lần sau tìm văn bản theo tên rồi cập nhật.
+- Chưa có bảng ghép (`cms_folder`, `cms_document`): CMS là nơi ghi nhận cái gì đã có, comms nhớ thư mục đã tìm trong bộ nhớ đến khi có bước lỗi.
+
+Approval đọc id văn bản ở `approval.outbox.state->>'cms_document_id'` (dòng `DONE`).
+
+**`CMS`** (loại `ENSURE_FOLDER`): payload `{cms: {folder: [...]}}`, cùng dạng như trên. Tìm hoặc tạo (hoặc đổi tên) đường thư mục, ghi id thư mục cuối vào `state.cms_folder_id`. Approval ghi dòng này khi tạo hoặc đổi tên dự án; khi dòng thành `DONE`, trigger `outbox_apply_result` của approval chép id vào `project.cms_folder_id`, gốc cây hồ sơ dự án cho giao diện. Comms không ghi bảng nào của approval ngoài outbox. Chưa cấu hình CMS thì kênh này không chạy, dòng nằm chờ.
+
+Upload mất phản hồi (đã lên CMS nhưng không nhận được id) thì lần thử lại tải lên file mới: CMS không chống trùng `/files`, nên có thể còn một file mồ côi trong kho file của CMS (không gắn văn bản nào).
 
 Cần `NOTIFICATION_URL` và `NOTIFICATION_KEY`; thiếu một trong hai thì hai kênh này tắt và dòng vẫn nằm `PENDING`. Gốc URL từng môi trường và khoá xem trong tài liệu trên (khoá chỉ đặt vào biến môi trường hoặc `.env`, không vào repo). Thêm kênh: viết `OutboxHandler` mới (`channel()` + `handle()`), ném `IntegrationException.retryable/permanent` khi lỗi.
 
@@ -85,7 +125,6 @@ Quốc hiệu và tiêu ngữ cố định trong mẫu; logo ở `src/main/resou
 
 Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-italic` (mặc định `classpath:fonts/TimesNewRoman-{Regular,Bold,Italic}.ttf`, đã có trong `src/main/resources/fonts/`, chép từ `times.ttf`, `timesbd.ttf`, `timesi.ttf` của Windows; muốn dùng font khác thì trỏ tới `file:/đường/dẫn.ttf`). Thiếu font thì lỗi dứt khoát. Test dùng Times New Roman của Windows.
 
-Chưa nối vào outbox: chờ handler CMS (tạo file, upload, tạo văn bản).
 
 ## Cấu hình
 
@@ -101,7 +140,10 @@ Chưa nối vào outbox: chờ handler CMS (tạo file, upload, tạo văn bản
 | `OUTBOX_RETRY_DELAY` / `OUTBOX_MAX_RETRY_DELAY` | `10s` / `1h` | Backoff |
 | `OUTBOX_LOCK_TIMEOUT` | `5m` | Hạn khoá dòng đang xử lý |
 | `NOTIFICATION_URL` / `NOTIFICATION_KEY` | trống | Notification service |
-| `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo |
+| `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo (khi chưa cấu hình CMS) |
+| `CMS_URL` / `CMS_TOKEN` / `CMS_ROOT_FOLDER_ID` | trống | Kho tài liệu CMS (gốc API, ví dụ `https://<host>/api/cms`; Bearer token; id thư mục gốc "Hồ sơ phê duyệt"). Thiếu một trong ba thì không dùng CMS |
+| `CMS_DOC_TYPE` | `PUBLIC` | `doc_type` mặc định của văn bản |
+| `CMS_READ_TIMEOUT` | `20s` | Chờ CMS trả lời (khoá thư mục giữ trong lúc này, nên để ngắn) |
 
 Database cần bảng theo `approval/database/table/outbox.sql`; service chỉ đọc và cập nhật dòng, không tạo bảng.
 
@@ -122,6 +164,6 @@ select channel, type, status, attempts, last_error from approval.outbox where st
 
 ## Chưa làm
 
-- Handler CMS (gửi file sang kho tài liệu) và dùng cột `state` để bỏ qua bước đã xong khi retry.
-- Test cho `OutboxProcessor` / `OutboxRepository` (cần Postgres); hiện chỉ có test của `NotificationClient`.
+- CMS: approval gửi khối `cms` (cây pháp nhân → dự án / luồng chung / phiếu lẻ), bảng ghép `cms_folder`/`cms_document` và báo id văn bản về bản ghi nghiệp vụ; API tải file trực tiếp (web → gateway → comms) dùng chung `CmsDocuments`. Chưa thử với CMS thật: hình dạng phản hồi của `/worker/update-document` và `/worker/documents` chưa có tài liệu, client tìm id ở `data.id` rồi `id`.
+- Test cho `OutboxRepository` và khoá `PgCmsLocks` (cần Postgres).
 - Cách đưa lại dòng `FAILED` về `PENDING` (hiện làm bằng SQL).
