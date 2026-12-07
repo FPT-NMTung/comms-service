@@ -54,6 +54,14 @@ app:
       root-folder-id: ${CMS_ROOT_FOLDER_ID:}
       doc-type: ${CMS_DOC_TYPE:PUBLIC}
       read-timeout: ${CMS_READ_TIMEOUT:20s}
+  # E-mails written from a template (outbox payload with render). true on a test environment that mails real
+  # company inboxes: "[DEMO] " before the subject and a red notice on top of the e-mail.
+  mail:
+    demo: ${MAIL_DEMO:false}
+  # Folder of the e-mail and PDF templates (mail/, pdf/, logo/; the jar has none), read again on every render.
+  # Relative to the working directory: the repo's templates/ in dev, the one next to the jar on a server (start.sh).
+  templates:
+    dir: ${TEMPLATE_DIR:templates}
 
 management:
   endpoints:

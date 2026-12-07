@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${d.subject}">Phiếu chờ phê duyệt</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f5f9">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all" th:text="${d.requester + ' kính trình Anh/Chị phê duyệt phiếu ' + d.subject}"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f5f9">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;font-family:Arial,Helvetica,sans-serif">
+<tr th:if="${demo}"><td style="padding:20px 32px 0 32px;font-size:14px;line-height:21px;font-weight:bold;color:#dc2626">Hệ thống Phê duyệt đang trong giai đoạn chạy thử. Email này chỉ nhằm mục đích kiểm tra, không yêu cầu Anh/Chị xử lý.</td></tr>
+<tr><td style="padding:24px 32px 28px 32px;font-size:15px;line-height:24px;color:#1f2937">
+<p style="margin:0 0 16px">Kính gửi Anh/Chị<th:block th:if="${!#strings.isEmpty(d.to_names)}"> <b th:text="${d.to_names}">Trần Văn B</b></th:block>,</p>
+<p style="margin:0 0 16px">Tôi là <b th:text="${d.requester}">Nguyễn Văn A</b><th:block th:if="${!#strings.isEmpty(d.department)}"> (<span th:text="${d.department}">Phòng Tài chính</span>)</th:block>. Phiếu dưới đây đã được các cấp liên quan xem xét và thông qua, nay kính trình Anh/Chị xem xét và phê duyệt.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;border-collapse:collapse">
+<tr th:each="f : ${d.fields}">
+<td style="padding:7px 12px 7px 0;width:150px;vertical-align:top;font-size:14px;line-height:21px;color:#6b7280;border-bottom:1px solid #f0f1f3" th:text="${f.label}">Mã phiếu</td>
+<td style="padding:7px 0;vertical-align:top;font-size:14px;line-height:21px;color:#111827;border-bottom:1px solid #f0f1f3;white-space:pre-line" th:text="${f.value}">PD2026-000132</td>
+</tr>
+</table>
+<th:block th:if="${!#lists.isEmpty(d.steps)}">
+<p style="margin:0 0 8px"><b>Các bước đã duyệt:</b></p>
+<ol style="margin:0 0 20px 0;padding-left:22px">
+<li th:each="s : ${d.steps}" style="margin:0 0 4px 0"><span th:text="${s.name}">Trưởng phòng</span> – <span th:text="${s.approver}">Lê Văn C</span><th:block th:if="${!#strings.isEmpty(s.date)}"> – <span th:text="${s.date}">03/12/2026</span></th:block><th:block th:if="${!#strings.isEmpty(s.note)}">: <i th:text="${s.note}">Đồng ý.</i></th:block></li>
+</ol>
+</th:block>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0">
+<tr><td align="center" bgcolor="#1d4ed8" style="border-radius:6px;background-color:#1d4ed8">
+<a href="https://onebolt-uat.ufznwr.easypanel.host/approval/approval-boxes" target="_blank" style="display:inline-block;padding:7px 16px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Xem và phê duyệt</a>
+</td></tr>
+</table>
+<p style="margin:0 0 16px">Xin trân trọng cảm ơn Anh/Chị.</p>
+<p style="margin:0">Trân trọng,<br/><b th:text="${d.requester}">Nguyễn Văn A</b></p>
+</td></tr>
+<tr><td align="center" style="padding:16px 32px;border-top:1px solid #e5e7eb;font-size:12px;line-height:18px;color:#6b7280">Thư gửi tự động từ hệ thống Phê duyệt.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

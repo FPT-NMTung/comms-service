@@ -12,8 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import tools.jackson.databind.json.JsonMapper;
+import vn.com.boltx.comms.document.DocumentPdfTests;
 import vn.com.boltx.comms.document.DocumentService;
 import vn.com.boltx.comms.document.PdfTemplates;
+import vn.com.boltx.comms.document.TestTemplates;
 import vn.com.boltx.comms.file.FileProperties;
 import vn.com.boltx.comms.integration.common.IntegrationException;
 import vn.com.boltx.comms.outbox.handler.FileHandler;
@@ -27,13 +29,13 @@ class FileHandlerTests {
 	}
 
 	private static String payload(String fileName) throws Exception {
-		var sample = JSON.readTree(FileHandlerTests.class.getResourceAsStream("/pdf/to_trinh_ho_so/v1.sample.json"));
+		var sample = JSON.readTree(TestTemplates.text("pdf/to_trinh_ho_so/v1.sample.json"));
 		return JSON.writeValueAsString(JSON.createObjectNode().put("template", "to_trinh_ho_so").put("version", 1)
 				.put("file_name", fileName).set("data", sample));
 	}
 
 	private static FileHandler handler(Path dir) {
-		return new FileHandler(new DocumentService(new PdfTemplates(), vn.com.boltx.comms.document.DocumentPdfTests.pdf()),
+		return new FileHandler(new DocumentService(new PdfTemplates(TestTemplates.files()), DocumentPdfTests.pdf()),
 				JSON, new FileProperties(dir.toString()), new OutboxProcessorTests.FakeStore(), Optional.empty());
 	}
 

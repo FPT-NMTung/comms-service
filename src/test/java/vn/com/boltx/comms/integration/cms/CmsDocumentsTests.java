@@ -42,6 +42,7 @@ import tools.jackson.databind.node.ObjectNode;
 import vn.com.boltx.comms.document.DocumentPdfTests;
 import vn.com.boltx.comms.document.DocumentService;
 import vn.com.boltx.comms.document.PdfTemplates;
+import vn.com.boltx.comms.document.TestTemplates;
 import vn.com.boltx.comms.file.FileProperties;
 import vn.com.boltx.comms.integration.cms.CmsFolders.Level;
 import vn.com.boltx.comms.integration.common.IntegrationException;
@@ -290,7 +291,7 @@ class CmsDocumentsTests {
 	@Test
 	void theCmsBlockApprovalSendsPlacesTheDocument() throws Exception {
 		FileHandler handler = handler(new ArrayList<>());
-		JsonNode sample = json.readTree(getClass().getResourceAsStream("/pdf/to_trinh_ho_so/v1.sample.json"));
+		JsonNode sample = json.readTree(TestTemplates.text("pdf/to_trinh_ho_so/v1.sample.json"));
 		// As approval.request__queue_document writes it (levels without a code have none).
 		JsonNode cmsBlock = json.readTree("""
 				{"folder": [{"key": "LE:e1f6", "code": "BOLTX", "name": "BOLTX – BoltX"},
@@ -320,7 +321,7 @@ class CmsDocumentsTests {
 	}
 
 	FileHandler handler(List<String> saved) {
-		return new FileHandler(new DocumentService(new PdfTemplates(), DocumentPdfTests.pdf()), json,
+		return new FileHandler(new DocumentService(new PdfTemplates(TestTemplates.files()), DocumentPdfTests.pdf()), json,
 				new FileProperties("unused"), store(saved), cms,
 				Clock.fixed(Instant.parse("2026-12-04T03:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
 	}
@@ -361,7 +362,7 @@ class CmsDocumentsTests {
 	void aRowWithoutTheCmsBlockGoesToTheUnsortedMonthFolderOnce() throws Exception {
 		List<String> saved = Collections.synchronizedList(new ArrayList<>());
 		FileHandler handler = handler(saved);
-		JsonNode sample = json.readTree(getClass().getResourceAsStream("/pdf/to_trinh_ho_so/v1.sample.json"));
+		JsonNode sample = json.readTree(TestTemplates.text("pdf/to_trinh_ho_so/v1.sample.json"));
 		String payload = json.writeValueAsString(json.createObjectNode().put("template", "to_trinh_ho_so")
 				.put("version", 1).put("file_name", "PD2026-000110.pdf").set("data", sample));
 

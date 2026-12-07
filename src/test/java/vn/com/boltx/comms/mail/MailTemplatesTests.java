@@ -1,0 +1,82 @@
+package vn.com.boltx.comms.mail;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+import vn.com.boltx.comms.document.TestTemplates;
+import vn.com.boltx.comms.integration.common.IntegrationException;
+
+class MailTemplatesTests {
+
+	static final JsonMapper JSON = JsonMapper.builder().build();
+	static final String NOTICE = "Hệ thống Phê duyệt đang trong giai đoạn chạy thử";
+
+	static MailTemplates templates(boolean demo) {
+		return new MailTemplates(new MailProperties(demo), TestTemplates.files());
+	}
+
+	static ObjectNode sample() {
+		return (ObjectNode) JSON.readTree(TestTemplates.text("mail/email_buoc_cuoi/v1.sample.json"));
+	}
+
+	@Test
+	void writesTheLastStepMailWithEscapedValues() {
+		MailTemplates.Mail mail = templates(false).render("email_buoc_cuoi", 1, sample());
+
+		assertThat(mail.subject()).isEqualTo("Phiếu PD2026-000132 chờ Anh/Chị phê duyệt – Đề nghị thanh toán hợp đồng ABC");
+		assertThat(mail.html())
+				.contains("Kính gửi Anh/Chị <b>Trần Văn B</b>,")
+				.contains("Tôi là <b>Nguyễn Văn A</b> (<span>Phòng Tài chính</span>). Phiếu dưới đây đã được các cấp liên quan")
+				.contains("125.000.000 VND")
+				.contains("theo tiến độ &lt;hợp đồng&gt; &amp; phụ lục")
+				.contains("<span>Lê Văn C</span> – <span>03/12/2026</span>: <i>Đồng ý.</i>")
+				.contains("<span>Phạm Thị D</span> – <span>04/12/2026</span></li>")
+				.contains("href=\"https://onebolt-uat.ufznwr.easypanel.host/approval/approval-boxes\"")
+				.contains("Xin trân trọng cảm ơn Anh/Chị.")
+				.contains("Thư gửi tự động từ hệ thống Phê duyệt.")
+				.doesNotContain(NOTICE).doesNotContain("Trả lời thư này");
+	}
+
+	@Test
+	void demoMarksTheSubjectAndAddsTheRedNotice() throws Exception {
+		MailTemplates.Mail mail = templates(true).render("email_buoc_cuoi", 1, sample());
+		Path out = Files.createDirectories(Path.of("target/preview"));
+		Files.writeString(out.resolve("email_buoc_cuoi-v1.html"), mail.html());
+
+		assertThat(mail.subject()).startsWith("[DEMO] Phiếu PD2026-000132");
+		assertThat(mail.html()).contains("color:#dc2626\">" + NOTICE
+				+ ". Email này chỉ nhằm mục đích kiểm tra, không yêu cầu Anh/Chị xử lý.</td>");
+	}
+
+	@Test
+	void withoutNamesOrDepartmentTheGreetingStaysShort() {
+		ObjectNode data = sample().put("to_names", "").put("department", "");
+		data.remove("steps");
+
+		String html = templates(false).render("email_buoc_cuoi", 1, data).html();
+
+		assertThat(html).contains("Kính gửi Anh/Chị,").contains("Tôi là <b>Nguyễn Văn A</b>. Phiếu")
+				.doesNotContain("Các bước đã duyệt");
+	}
+
+	@Test
+	void aMissingFieldOrTemplateIsAFinalError() {
+		MailTemplates templates = templates(false);
+		JsonNode noSubject = sample().put("subject", " ");
+
+		assertThatThrownBy(() -> templates.render("email_buoc_cuoi", 1, noSubject)).isInstanceOfSatisfying(
+				IntegrationException.class, ex -> assertThat(ex.retryable()).isFalse()).hasMessageContaining("subject");
+		assertThatThrownBy(() -> templates.render("khong_co", 1, sample())).isInstanceOfSatisfying(
+				IntegrationException.class, ex -> assertThat(ex.retryable()).isFalse());
+		assertThatThrownBy(() -> templates.render("../pdf", 1, sample())).isInstanceOf(IntegrationException.class);
+	}
+
+}

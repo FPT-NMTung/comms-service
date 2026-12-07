@@ -28,6 +28,7 @@ Hai kênh gọi notification service (tài liệu `approval/doc/mail-service-tic
 Service tự xử lý thêm:
 
 - **EMAIL**: bỏ `dry_run` (xem trước sẽ trả `ok` mà không gửi, dòng sẽ bị coi là xong oan); thêm `source_service` (mặc định `NOTIFICATION_SOURCE_SERVICE`) nếu payload chưa có; coi `sent=false` là lỗi.
+- **EMAIL có `render`** `{template, version, data}`: service tự viết thư từ mẫu của mình (`templates/mail/<template>/v<version>.html`, Thymeleaf, style nội dòng; `v<n>.required.txt` là các trường bắt buộc, thiếu thì `FAILED` ngay), thay khối `render` bằng `subject` (lấy từ `data.subject`) và `html` rồi mới gửi. Payload có `render` thì không được có `template`/`subject`/`html`/`text`. `MAIL_DEMO=true` thêm `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo thư thử nghiệm ở đầu thư.
 - **NOTIFICATION**: tin đơn chưa có `message_id` thì dùng `id` của dòng outbox, nên gửi lại sau khi mất phản hồi không ra hai dòng hộp thư (chỉ đúng khi `store` là true; `store:false` gửi lại là push lại). Id người nhận không tìm thấy chỉ ghi cảnh báo vào log, dòng vẫn `DONE`.
 
 Phân loại lỗi:
@@ -41,6 +42,8 @@ Phân loại lỗi:
 | NOTIFICATION lỗi ghi / `push_error` / phản hồi không đọc được | thử lại |
 
 Chưa dùng `/worker/notification/email-queue`: cửa đó không tự gửi lại khi lỗi và không báo kết quả, trong khi service này đã có hàng đợi và thử lại riêng.
+
+Approval ghi dòng `EMAIL` loại `LAST_STEP` (mẫu `email_buoc_cuoi` v1) khi bước cuối của phiếu mở ra sau khi bước trước đã duyệt: gửi người duyệt bước cuối, CC người lập và những người đã duyệt, tên người gửi là người lập, trả lời về người lập.
 
 **`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data, cms?}`; dựng PDF từ mẫu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
 
@@ -93,7 +96,7 @@ Cần `NOTIFICATION_URL` và `NOTIFICATION_KEY`; thiếu một trong hai thì ha
 ### Cấu trúc mẫu
 
 ```
-src/main/resources/pdf/
+templates/pdf/
 ├── _shared/
 │   ├── base.css            kiểu chữ, màu, khổ giấy dùng chung
 │   └── parts.html          đoạn dùng lại: header (logo, công ty, số văn bản), nation, signers (con dấu)
@@ -103,7 +106,7 @@ src/main/resources/pdf/
     └── v<n>.required.txt   các trường bắt buộc, mỗi dòng một đường dẫn dạng `company.name` (không bắt buộc có file)
 ```
 
-- Chọn mẫu bằng `template` (chữ thường, số, `_`) và `version` trong payload của outbox. Mẫu đã phát hành thì không sửa: đổi bố cục là thêm `v2.html`, `v1` giữ nguyên để tài liệu cũ dựng lại đúng.
+- Chọn mẫu bằng `template` (chữ thường, số, `_`) và `version` trong payload của outbox. Sửa câu chữ, giao diện thì sửa thẳng file; mẫu cần dữ liệu khác thì ra `v2.html` (approval gửi `version` mới), `v1` giữ nguyên.
 - Thêm mẫu mới: tạo thư mục với `v1.html`, `v1.sample.json`, `v1.required.txt`. Không phải sửa Java.
 - Thiếu trường bắt buộc, mẫu hoặc phiên bản không tồn tại: lỗi dứt khoát (dòng outbox `FAILED`, ghi tên trường thiếu).
 - Test `DocumentPdfTests` tự dựng mọi `*.sample.json`, kiểm tra từng chữ trong dữ liệu mẫu đều có trong PDF, và ghi bản xem thử ra `target/preview/<mã>-v<n>.pdf` và `.png`.
@@ -121,10 +124,18 @@ src/main/resources/pdf/
 | `signers[]` | `role`, `status`, `time`, `code`, `name` |
 | `footer` | dòng chân trang trái; "Trang x/y" do comms thêm |
 
-Quốc hiệu và tiêu ngữ cố định trong mẫu; logo ở `src/main/resources/logo/bolt-holdings.png`.
+Quốc hiệu và tiêu ngữ cố định trong mẫu; logo ở `templates/logo/bolt-holdings.png`.
 
 Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-italic` (mặc định `classpath:fonts/TimesNewRoman-{Regular,Bold,Italic}.ttf`, đã có trong `src/main/resources/fonts/`, chép từ `times.ttf`, `timesbd.ttf`, `timesi.ttf` của Windows; muốn dùng font khác thì trỏ tới `file:/đường/dẫn.ttf`). Thiếu font thì lỗi dứt khoát. Test dùng Times New Roman của Windows.
 
+### Thư mục mẫu (`TEMPLATE_DIR`)
+
+Mẫu thư (`mail/`), mẫu PDF (`pdf/`), các trường bắt buộc (`*.required.txt`) và logo (`logo/`) **không nằm trong jar**: comms chỉ đọc từ thư mục `TEMPLATE_DIR` (mặc định `templates`, tính từ thư mục chạy: `templates/` của repo khi dev, `templates/` cạnh jar trên server vì `start.sh` chạy từ đó). Thiếu thư mục thì comms không khởi động.
+
+- Sửa, thêm hay xoá file có hiệu lực từ lần gửi thư hoặc tạo PDF kế tiếp, không cần khởi động lại, không build lại.
+- Mẫu sửa hỏng (sai cú pháp, sai biểu thức) hoặc thiếu file: dòng outbox `FAILED`, lỗi ghi ở `last_error`.
+- Chỉ quản trị server được ghi vào thư mục: mẫu Thymeleaf chạy biểu thức bên trong comms.
+- Font PDF vẫn nằm trong jar (xem trên).
 
 ## Cấu hình
 
@@ -140,6 +151,8 @@ Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-
 | `OUTBOX_RETRY_DELAY` / `OUTBOX_MAX_RETRY_DELAY` | `10s` / `1h` | Backoff |
 | `OUTBOX_LOCK_TIMEOUT` | `5m` | Hạn khoá dòng đang xử lý |
 | `NOTIFICATION_URL` / `NOTIFICATION_KEY` | trống | Notification service |
+| `TEMPLATE_DIR` | `templates` | Thư mục mẫu thư, mẫu PDF và logo (xem [Thư mục mẫu](#thư-mục-mẫu-template_dir)) |
+| `MAIL_DEMO` | `false` | `true` trên môi trường thử gửi vào hộp thư thật: thư viết từ mẫu có `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo đây là thư thử nghiệm |
 | `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo (khi chưa cấu hình CMS) |
 | `CMS_URL` / `CMS_TOKEN` / `CMS_ROOT_FOLDER_ID` | trống | Kho tài liệu CMS (gốc API, ví dụ `https://<host>/api/cms`; Bearer token; id thư mục gốc "Hồ sơ phê duyệt"). Thiếu một trong ba thì không dùng CMS |
 | `CMS_DOC_TYPE` | `PUBLIC` | `doc_type` mặc định của văn bản |
@@ -154,7 +167,7 @@ Database cần bảng theo `approval/database/table/outbox.sql`; service chỉ �
 ./mvnw clean package                        # target/comms-service-0.0.1-SNAPSHOT.jar
 ```
 
-Trên server: chép jar và `deploy/*` vào một thư mục, `cp .env.example .env && chmod 600 .env`, rồi `./start.sh`, `./restart.sh`, `./stop.sh` (giống gateway). Log ở `logs/comms-service.log`.
+Trên server: chép jar, `deploy/*` và thư mục `templates/` vào một thư mục, `cp .env.example .env && chmod 600 .env`, rồi `./start.sh`, `./restart.sh`, `./stop.sh` (giống gateway). Log ở `logs/comms-service.log`.
 
 Kiểm tra: `GET /actuator/health`, `GET /api/v1/system/ping`. Dòng kẹt xem bằng:
 

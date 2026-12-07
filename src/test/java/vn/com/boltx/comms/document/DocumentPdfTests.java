@@ -46,7 +46,7 @@ public class DocumentPdfTests {
 	}
 
 	static DocumentService documents() {
-		return new DocumentService(new PdfTemplates(), pdf());
+		return new DocumentService(new PdfTemplates(TestTemplates.files()), pdf());
 	}
 
 	static void texts(JsonNode node, List<String> out) {
@@ -65,7 +65,7 @@ public class DocumentPdfTests {
 	/** Every template that has a sample renders, and every text of its sample shows up in the PDF. */
 	@TestFactory
 	Stream<DynamicTest> everyTemplateRendersItsSample() throws IOException {
-		Resource[] samples = new PathMatchingResourcePatternResolver().getResources("classpath*:pdf/*/v*.sample.json");
+		Resource[] samples = new PathMatchingResourcePatternResolver().getResources("file:templates/pdf/*/v*.sample.json");
 		assertThat(samples).isNotEmpty();
 		List<DynamicTest> tests = new ArrayList<>();
 		for (Resource sample : samples) {
@@ -96,7 +96,7 @@ public class DocumentPdfTests {
 	}
 
 	static JsonNode tuTrinh() throws IOException {
-		return JSON.readTree(DocumentPdfTests.class.getResourceAsStream("/pdf/to_trinh/v1.sample.json"));
+		return JSON.readTree(TestTemplates.text("pdf/to_trinh/v1.sample.json"));
 	}
 
 	@Test
@@ -105,7 +105,7 @@ public class DocumentPdfTests {
 		d.put("title", "A <b>&</b> \"B\"");
 		d.put("footer", "Q&A \"x\" <y>");
 
-		String html = new PdfTemplates().render("to_trinh", 1, d);
+		String html = new PdfTemplates(TestTemplates.files()).render("to_trinh", 1, d);
 
 		assertThat(html).contains("A &lt;b&gt;&amp;&lt;/b&gt; &quot;B&quot;").doesNotContain("<b>&</b>");
 		try (PDDocument doc = Loader.loadPDF(pdf().render(html))) {
@@ -121,7 +121,7 @@ public class DocumentPdfTests {
 		((tools.jackson.databind.node.ObjectNode) d.path("company")).put("name", " ");
 		d.putArray("signers");
 
-		assertThatThrownBy(() -> new PdfTemplates().render("to_trinh", 1, d))
+		assertThatThrownBy(() -> new PdfTemplates(TestTemplates.files()).render("to_trinh", 1, d))
 				.isInstanceOfSatisfying(IntegrationException.class, ex -> {
 					assertThat(ex.retryable()).isFalse();
 					assertThat(ex.getMessage()).contains("title", "company.name", "signers").doesNotContain("sections");
@@ -130,7 +130,7 @@ public class DocumentPdfTests {
 
 	@Test
 	void anUnknownTemplateOrVersionIsAFinalError() throws Exception {
-		PdfTemplates templates = new PdfTemplates();
+		PdfTemplates templates = new PdfTemplates(TestTemplates.files());
 		JsonNode d = tuTrinh();
 
 		for (Object[] bad : new Object[][] { { "khong_co", 1 }, { "to_trinh", 99 }, { "../x", 1 }, { "to_trinh", 0 } }) {
