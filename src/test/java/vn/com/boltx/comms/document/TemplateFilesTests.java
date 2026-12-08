@@ -61,6 +61,21 @@ class TemplateFilesTests {
 	}
 
 	@Test
+	void theApprovedMailListsTheRequestAndItsSteps(@TempDir Path dir) throws Exception {
+		MailTemplates mail = mail(copy(dir));
+		ObjectNode data = (ObjectNode) JSON.readTree(TestTemplates.text("mail/email_phieu_da_duyet/v1.sample.json"));
+		MailTemplates.Mail sent = mail.render("email_phieu_da_duyet", 1, data);
+		assertThat(sent.subject()).isEqualTo("Phiếu PD2026-000132 đã được phê duyệt – Đề nghị thanh toán hợp đồng ABC");
+		assertThat(sent.html()).contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>", "phê duyệt hoàn tất", "Ngày hoàn tất",
+				"Trần Văn B", "Thanh toán đợt 2 theo tiến độ &lt;hợp đồng&gt; &amp; phụ lục", "Tờ trình (PDF)",
+				"href=\"https://onebolt-uat.ufznwr.easypanel.host/approval/file/28f6d362-9a6a-4963-bf1e-f203f696e5d4\"");
+
+		data.putNull("file_id");
+		assertThat(mail.render("email_phieu_da_duyet", 1, data).html()).doesNotContain("Tờ trình (PDF)", "/approval/file/")
+				.contains("/approval/approval-boxes");
+	}
+
+	@Test
 	void aBrokenTemplateIsAFinalError(@TempDir Path dir) throws Exception {
 		MailTemplates mail = mail(copy(dir));
 		Files.writeString(dir.resolve(MAIL), "<p th:text=\"${d.requester\"></p>");

@@ -45,6 +45,8 @@ Chưa dùng `/worker/notification/email-queue`: cửa đó không tự gửi l�
 
 Approval ghi dòng `EMAIL` loại `LAST_STEP` (mẫu `email_buoc_cuoi` v1) khi bước cuối của phiếu mở ra sau khi bước trước đã duyệt: gửi người duyệt bước cuối, CC người lập và những người đã duyệt, tên người gửi là người lập, trả lời về người lập.
 
+Approval ghi dòng `EMAIL` loại `APPROVED` (mẫu `email_phieu_da_duyet` v1) khi phiếu được duyệt xong (người duyệt cuối đã duyệt): gửi người lập, CC những người đã duyệt các bước, gửi từ hộp thư công ty; phiếu có Tờ trình PDF thì approval chờ file lưu xong mới xếp thư và gửi kèm `file_id` (id file trên CMS): nút "Xem Tờ trình" mở `/approval/file/<file_id>`; không có file thì nút "Xem phiếu" mở hộp phê duyệt.
+
 **`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data, cms?}`; dựng PDF từ mẫu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
 
 - Chưa cấu hình CMS: ghi vào thư mục `FILES_DIR` (mặc định `./files`), cùng tên thì ghi đè nên thử lại không sao.
