@@ -184,7 +184,7 @@ public final class PaperText {
 	}
 
 	public static String dateLine(ZonedDateTime t) {
-		return "Ngày %02d tháng %02d năm %d".formatted(t.getDayOfMonth(), t.getMonthValue(), t.getYear());
+		return "Ngày %d tháng %d năm %d".formatted(t.getDayOfMonth(), t.getMonthValue(), t.getYear());
 	}
 
 	public static String upper(String s) {

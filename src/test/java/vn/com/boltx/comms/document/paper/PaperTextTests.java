@@ -66,7 +66,7 @@ class PaperTextTests {
 		assertThat(PaperText.date(" cuối tháng ")).isEqualTo("cuối tháng");
 		assertThat(PaperText.date(" ")).isNull();
 		assertThat(PaperText.dateLine(PaperText.time(JSON.readTree("\"2026-12-07T18:30:00Z\""))))
-			.isEqualTo("Ngày 08 tháng 12 năm 2026");
+			.isEqualTo("Ngày 8 tháng 12 năm 2026");
 		assertThat(PaperText.time(JSON.readTree("\"x\""))).isNull();
 	}
 

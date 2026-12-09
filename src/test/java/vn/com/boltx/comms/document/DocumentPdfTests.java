@@ -91,7 +91,7 @@ public class DocumentPdfTests {
 					List<String> given = new ArrayList<>();
 					texts(data, given);
 					given.stream().filter(t -> !t.isBlank()).forEach(t -> assertThat(shown).as(t).contains(squeeze(t)));
-					assertThat(shown).contains("Trang1/");
+					assertThat(shown).contains(data.has("footer_right") ? squeeze(data.path("footer_right").asString()) : "Trang1/");
 				}
 			}));
 		}

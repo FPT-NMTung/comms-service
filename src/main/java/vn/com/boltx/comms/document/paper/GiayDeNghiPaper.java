@@ -25,7 +25,7 @@ import tools.jackson.databind.node.ObjectNode;
  * rate 0, 5, 8 or 10 (anything else 0); the saved subtotal_before_vat / vat_amount win over the sums; no lines → the
  * request's amount. Advance: none for ADVANCE; applied_advance_amount when advance_ref is set, else 0 (PAYMENT) or unknown
  * (SETTLEMENT). Columns: the last approver, the chief accountant (role KTT) when not last, step 1 when neither, the
- * requester.
+ * requester. Laid out like the front end's preview, its fixed company header included.
  */
 @Component
 public class GiayDeNghiPaper implements Paper {
@@ -33,6 +33,7 @@ public class GiayDeNghiPaper implements Paper {
 	private static final Set<BigDecimal> VAT_RATES = Set.of(BigDecimal.ZERO, BigDecimal.valueOf(5), BigDecimal.valueOf(8),
 			BigDecimal.TEN);
 	private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+	private static final String COMPANY = "CÔNG TY CỔ PHẦN BOLT HOLDINGS";
 
 	private record Kind(String title, String reason, String item, String totalLabel, String ending, String intro) {
 	}
@@ -91,11 +92,12 @@ public class GiayDeNghiPaper implements Paper {
 			l.put("description", orEmpty(text(line.path("description"))));
 			l.put("unit", orEmpty(text(line.path("unit"))));
 			l.put("quantity", orEmpty(number(q)));
-			l.put("unit_price", orEmpty(number(price)));
-			l.put("subtotal", number(sub));
-			l.put("vat", number(vat));
-			l.put("total", number(sub.add(vat)));
-			l.put("note", String.join(" · ", nonNull(text(line.path("note")), text(line.path("document_no")))));
+			l.put("unit_price", orEmpty(money(price)));
+			l.put("subtotal", money(sub));
+			l.put("vat", money(vat));
+			l.put("total", money(sub.add(vat)));
+			String lineNote = String.join(" · ", nonNull(text(line.path("note")), text(line.path("document_no"))));
+			l.put("note", lineNote.isEmpty() ? DASH : lineNote);
 		}
 
 		BigDecimal total;
@@ -149,6 +151,7 @@ public class GiayDeNghiPaper implements Paper {
 			}
 		}
 		columns.add(in.requesterColumn("NGƯỜI ĐỀ NGHỊ", "Ngày đề nghị"));
+		columns.forEach(c -> ((ObjectNode) c).remove(List.of("position", "unit", "signed_at")));
 		String to = in.to();
 
 		ArrayNode extra = PaperInput.NODES.arrayNode();
@@ -168,7 +171,7 @@ public class GiayDeNghiPaper implements Paper {
 		}
 
 		ObjectNode d = PaperInput.NODES.objectNode();
-		d.put("company", in.companyLine());
+		d.put("company", COMPANY);
 		d.put("date_line", PaperText.dateLine(in.created));
 		d.put("title", kind.title());
 		d.put("to", to);
@@ -185,38 +188,42 @@ public class GiayDeNghiPaper implements Paper {
 		table.put("currency", or(text(in.request.path("currency")), "VND"));
 		table.set("lines", lines);
 		table.put("quantity", n > 0 ? number(sumQ) : "");
-		table.put("subtotal", or(number(subtotal), DASH));
-		table.put("vat", or(number(vatTotal), DASH));
-		table.put("total", or(number(total), DASH));
+		table.put("subtotal", or(money(subtotal), DASH));
+		table.put("vat", or(money(vatTotal), DASH));
+		table.put("total", or(money(total), DASH));
 		d.put("words", or(words(total), DASH));
 		ObjectNode adv = d.putObject("advance");
 		adv.put("show", kind != ADVANCE);
 		adv.put("label", "Số tiền đã tạm ứng" + (ref == null ? "" : " (" + ref + ")"));
-		adv.put("amount", or(number(advance), DASH));
-		adv.put("remain", diff == null ? DASH : diff.signum() < 0 ? "(" + number(diff.negate()) + ")" : number(diff));
+		adv.put("amount", or(money(advance), DASH));
+		adv.put("remain", diff == null ? DASH : diff.signum() < 0 ? "(" + money(diff.negate()) + ")" : money(diff));
 		ObjectNode transfer = d.putObject("transfer");
 		transfer.put("show", !cash);
-		transfer.put("date", orEmpty(PaperText.date(text(p.path("transfer_date")))));
-		transfer.put("payee", orEmpty(text(p.path("payee_name"))));
-		transfer.put("account", orEmpty(text(p.path("payee_account"))));
-		transfer.put("bank", orEmpty(text(p.path("recipient_bank"))));
-		transfer.put("amount", or(number(payable), DASH));
+		transfer.put("date", or(PaperText.date(text(p.path("transfer_date"))), DASH));
+		transfer.put("payee", or(text(p.path("payee_name")), DASH));
+		transfer.put("account", or(text(p.path("payee_account")), DASH));
+		transfer.put("bank", or(text(p.path("recipient_bank")), DASH));
+		transfer.put("amount", or(money(payable), DASH));
 		transfer.put("words", or(words(payable), DASH));
-		transfer.put("content", orEmpty(text(p.path("transfer_content"))));
+		transfer.put("content", or(text(p.path("transfer_content")), DASH));
 		ObjectNode cashNode = d.putObject("cash");
 		cashNode.put("show", cash);
-		cashNode.put("amount", or(number(payable), DASH));
+		cashNode.put("amount", or(money(payable), DASH));
 		d.set("extra", extra);
 		d.put("closing", "Kính đề nghị " + to + " duyệt cho tôi " + kind.ending() + ". Trân trọng cảm ơn");
 		d.set("signers", columns);
-		d.put("others", in.others(used));
-		d.put("tracking_code", orEmpty(text(p.path("tracking_code"))));
-		d.put("footer", "Số phiếu " + in.requestNo() + " · Phê duyệt điện tử trên OneBolt");
+		d.put("tracking_code", or(text(p.path("tracking_code")), DASH));
+		d.put("footer", "Số phiếu " + in.requestNo());
+		d.put("footer_right", "Phê duyệt điện tử trên OneBolt");
 		return d;
 	}
 
 	private static BigDecimal vatRate(BigDecimal rate) {
 		return rate != null && VAT_RATES.stream().anyMatch(r -> r.compareTo(rate) == 0) ? rate : BigDecimal.ZERO;
+	}
+
+	private static String money(BigDecimal v) {
+		return v == null ? null : number(v) + " đ";
 	}
 
 	private static BigDecimal zero(BigDecimal v) {

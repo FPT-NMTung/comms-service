@@ -51,7 +51,8 @@ class PaperPdfTests {
 			ImageIO.write(new PDFRenderer(doc).renderImageWithDPI(0, 110), "png", out.resolve(template + "-input.png").toFile());
 			assertThat(doc.getNumberOfPages()).isEqualTo(1);
 		}
-		assertThat(text(pdf)).contains("Hoàng Thu Hà", "PD2026-000132", "Trang 1/1");
+		assertThat(text(pdf)).contains("Hoàng Thu Hà", "PD2026-000132",
+				template.equals("giay_de_nghi") ? "Phê duyệt điện tử trên OneBolt" : "Trang 1/1");
 	}
 
 	static DocumentService failing() {

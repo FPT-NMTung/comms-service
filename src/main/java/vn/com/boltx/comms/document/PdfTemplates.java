@@ -43,7 +43,7 @@ public class PdfTemplates {
 		context.setVariable("d", TemplateData.plain(data));
 		context.setVariable("logo", "data:image/png;base64," + Base64.getEncoder().encodeToString(files.read("logo/bolt-holdings.png")));
 		context.setVariable("css", new String(files.read(BASE + "_shared/base.css"), StandardCharsets.UTF_8)
-				+ pageCss(data.path("footer").asString("")));
+				+ pageCss(data.path("footer").asString(""), data.path("footer_right").asString("")));
 		try {
 			return engine.process(name, context);
 		}
@@ -71,13 +71,16 @@ public class PdfTemplates {
 	}
 
 	// The footer and the page number live in @page margin boxes, which only CSS can fill; the footer text becomes a CSS
-	// string, then is escaped for the XML the stylesheet sits in.
-	private static String pageCss(String footer) {
-		String css = footer.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ");
-		String escaped = css.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-		return "\n@page { @bottom-left { content: \"" + escaped + "\"; font-family: Body; font-size: 7.5pt; color: #6b7280; }"
-				+ " @bottom-right { content: \"Trang \" counter(page) \"/\" counter(pages); font-family: Body; font-size: 7.5pt;"
-				+ " color: #6b7280; } }\n";
+	// string, then is escaped for the XML the stylesheet sits in. footer_right, when given, replaces the page number.
+	private static String pageCss(String footer, String right) {
+		String rightContent = right.isEmpty() ? "\"Trang \" counter(page) \"/\" counter(pages)" : cssString(right);
+		return "\n@page { @bottom-left { content: " + cssString(footer) + "; font-family: Body; font-size: 7.5pt; color: #6b7280; }"
+				+ " @bottom-right { content: " + rightContent + "; font-family: Body; font-size: 7.5pt; color: #6b7280; } }\n";
+	}
+
+	private static String cssString(String text) {
+		String css = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ");
+		return "\"" + css.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "\"";
 	}
 
 }
