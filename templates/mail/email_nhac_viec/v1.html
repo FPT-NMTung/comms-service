@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${d.subject}">Nhắc việc</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f5f9">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all" th:text="${d.subject}"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f5f9">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;font-family:Arial,Helvetica,sans-serif">
+<tr th:if="${demo}"><td style="padding:20px 32px 0 32px;font-size:14px;line-height:21px;font-weight:bold;color:#dc2626">Hệ thống Phê duyệt đang trong giai đoạn chạy thử. Email này chỉ nhằm mục đích kiểm tra, không yêu cầu Anh/Chị xử lý.</td></tr>
+<tr><td style="padding:24px 32px 28px 32px;font-size:15px;line-height:24px;color:#1f2937">
+<p style="margin:0 0 16px">Kính gửi Anh/Chị <b th:text="${d.name}">Nguyễn Văn A</b>,</p>
+<p style="margin:0 0 20px">Hệ thống Phê duyệt xin gửi Anh/Chị những việc đang chờ xử lý tính đến ngày <span th:text="${d.day}">09/12/2026</span>.</p>
+
+<th:block th:if="${d.request_count != null and d.request_count != '0'}">
+<p style="margin:0 0 8px;font-size:16px"><b>Phiếu chờ Anh/Chị duyệt (<span th:text="${d.request_count}">2</span>)</b></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px 0;border-collapse:collapse;font-size:13px;line-height:19px">
+<tr style="background-color:#f3f4f6;color:#374151">
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb">Phiếu</td>
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb">Người lập / Bước</td>
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb;white-space:nowrap">Chờ từ</td>
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb;white-space:nowrap">Hạn duyệt</td>
+</tr>
+<tr th:each="r : ${d.requests}">
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3"><b th:text="${r.request_no}">PD2026-000132</b><br/><span th:text="${r.title}">Đề nghị thanh toán hợp đồng ABC</span></td>
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3"><span th:text="${r.requester}">Trần Văn B</span><th:block th:if="${!#strings.isEmpty(r.step)}"><br/><span style="color:#6b7280" th:text="${r.step}">Kế toán trưởng</span></th:block></td>
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3;white-space:nowrap" th:text="${r.waiting_since}">05/12/2026</td>
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3;white-space:nowrap;" th:styleappend="${r.overdue == 'true'} ? 'color:#dc2626;font-weight:bold' : ''" th:text="${#strings.isEmpty(r.due) ? '—' : r.due}">10/12/2026</td>
+</tr>
+</table>
+<p th:if="${d.more_requests != null and d.more_requests != '0'}" style="margin:0 0 8px;font-size:13px;color:#6b7280">Và <span th:text="${d.more_requests}">3</span> phiếu khác.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0">
+<tr><td align="center" bgcolor="#1d4ed8" style="border-radius:6px;background-color:#1d4ed8">
+<a href="https://onebolt-uat.ufznwr.easypanel.host/approval/approval-boxes" target="_blank" style="display:inline-block;padding:7px 16px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Xem và phê duyệt</a>
+</td></tr>
+</table>
+</th:block>
+
+<th:block th:if="${d.task_count != null and d.task_count != '0'}">
+<p style="margin:0 0 8px;font-size:16px"><b>Công việc chưa xong (<span th:text="${d.task_count}">3</span>)</b></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px 0;border-collapse:collapse;font-size:13px;line-height:19px">
+<tr style="background-color:#f3f4f6;color:#374151">
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb">Công việc</td>
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb;white-space:nowrap">Trạng thái</td>
+<td style="padding:6px 8px;font-weight:bold;border-bottom:1px solid #e5e7eb;white-space:nowrap">Hạn</td>
+</tr>
+<tr th:each="t : ${d.tasks}">
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3"><b th:text="${t.task_no}">CV-0012</b><th:block th:if="${!#strings.isEmpty(t.project)}"> · <span style="color:#6b7280" th:text="${t.project}">DA01</span></th:block><br/><span th:text="${t.title}">Lập dự toán</span></td>
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3;white-space:nowrap" th:text="${t.status}">Đang làm</td>
+<td style="padding:6px 8px;vertical-align:top;border-bottom:1px solid #f0f1f3;white-space:nowrap;" th:styleappend="${t.overdue == 'true'} ? 'color:#dc2626;font-weight:bold' : ''"><span th:text="${#strings.isEmpty(t.due) ? '—' : t.due}">01/12/2026</span><th:block th:if="${t.overdue == 'true'}"> (quá hạn)</th:block></td>
+</tr>
+</table>
+<p th:if="${d.more_tasks != null and d.more_tasks != '0'}" style="margin:0 0 8px;font-size:13px;color:#6b7280">Và <span th:text="${d.more_tasks}">2</span> công việc khác.</p>
+</th:block>
+
+<p style="margin:16px 0 0">Trân trọng.</p>
+</td></tr>
+<tr><td align="center" style="padding:16px 32px;border-top:1px solid #e5e7eb;font-size:12px;line-height:18px;color:#6b7280">Thư gửi tự động từ hệ thống Phê duyệt.</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

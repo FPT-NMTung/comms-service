@@ -1,0 +1,18 @@
+{
+  "subject": "Nhắc việc ngày 09/12/2026: 2 phiếu chờ duyệt, 3 công việc chưa xong",
+  "name": "Nguyễn Văn A",
+  "day": "09/12/2026",
+  "request_count": 2,
+  "requests": [
+    {"request_no": "PD2026-000132", "title": "Đề nghị thanh toán hợp đồng ABC", "requester": "Trần Văn B", "step": "Kế toán trưởng", "waiting_since": "05/12/2026", "due": "08/12/2026", "overdue": true},
+    {"request_no": "PD2026-000140", "title": "Tạm ứng công tác <Hà Nội> & Đà Nẵng", "requester": "Lê Văn C", "step": "Trưởng phòng", "waiting_since": "08/12/2026", "due": "", "overdue": false}
+  ],
+  "more_requests": 0,
+  "task_count": 3,
+  "tasks": [
+    {"task_no": "CV-0012", "title": "Nộp hồ sơ thiết kế", "project": "DA01", "status": "Chưa bắt đầu", "due": "01/12/2026", "overdue": true},
+    {"task_no": "CV-0015", "title": "Lập dự toán", "project": "", "status": "Đang làm", "due": "20/12/2026", "overdue": false},
+    {"task_no": "CV-0021", "title": "Khảo sát hiện trạng", "project": "DA02", "status": "Chưa bắt đầu", "due": "", "overdue": false}
+  ],
+  "more_tasks": 0
+}

@@ -111,4 +111,47 @@ class MailTemplatesTests {
 		assertThat(MailHtml.clean("Chỉ chữ & ký hiệu <")).isEqualTo("Chỉ chữ &amp; ký hiệu &lt;");
 	}
 
+
+	static ObjectNode mailSample(String template) {
+		return (ObjectNode) JSON.readTree(TestTemplates.text("mail/" + template + "/v1.sample.json"));
+	}
+
+	static MailTemplates.Mail preview(String template, ObjectNode data) throws Exception {
+		MailTemplates.Mail mail = templates(false).render(template, 1, data);
+		Files.writeString(Files.createDirectories(Path.of("target/preview")).resolve(template + "-v1.html"), mail.html());
+		return mail;
+	}
+
+	@Test
+	void theTurnMailSaysWhetherEarlierStepsApproved() throws Exception {
+		ObjectNode data = mailSample("email_den_luot_duyet");
+		assertThat(preview("email_den_luot_duyet", data).html())
+				.contains("đã được các cấp liên quan xem xét và thông qua", "Các bước đã duyệt:", "Xem và phê duyệt")
+				.doesNotContain("Tôi xin kính trình");
+
+		data.putArray("steps");
+		assertThat(templates(false).render("email_den_luot_duyet", 1, data).html())
+				.contains("Tôi xin kính trình Anh/Chị xem xét và phê duyệt phiếu dưới đây.")
+				.doesNotContain("các cấp liên quan", "Các bước đã duyệt:");
+	}
+
+	@Test
+	void theDailyReminderListsRequestsAndTasks() throws Exception {
+		ObjectNode data = mailSample("email_nhac_viec");
+		MailTemplates.Mail mail = preview("email_nhac_viec", data);
+
+		assertThat(mail.subject()).isEqualTo("Nhắc việc ngày 09/12/2026: 2 phiếu chờ duyệt, 3 công việc chưa xong");
+		assertThat(mail.html())
+				.contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>", "Phiếu chờ Anh/Chị duyệt (<span>2</span>)",
+						"Tạm ứng công tác &lt;Hà Nội&gt; &amp; Đà Nẵng", "Công việc chưa xong (<span>3</span>)",
+						"<span>01/12/2026</span> (quá hạn)", "/approval/approval-boxes")
+				.doesNotContain("phiếu khác", "công việc khác");
+
+		data.put("request_count", 0).putArray("requests");
+		data.put("more_tasks", 5);
+		assertThat(templates(false).render("email_nhac_viec", 1, data).html())
+				.doesNotContain("Phiếu chờ Anh/Chị duyệt", "/approval/approval-boxes")
+				.contains("Và <span>5</span> công việc khác.");
+	}
+
 }

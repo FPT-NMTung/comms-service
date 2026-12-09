@@ -1,0 +1,19 @@
+{
+  "subject": "Phiếu PD2026-000132 chờ Anh/Chị phê duyệt – Đề nghị thanh toán hợp đồng ABC",
+  "to_names": "Trần Văn B",
+  "requester": "Nguyễn Văn A",
+  "department": "Phòng Tài chính",
+  "fields": [
+    {"label": "Mã phiếu", "value": "PD2026-000132"},
+    {"label": "Tiêu đề", "value": "Đề nghị thanh toán hợp đồng ABC"},
+    {"label": "Luồng duyệt", "value": "Luồng duyệt HO / Bolt theo mức tiền"},
+    {"label": "Pháp nhân / Dự án", "value": "BOLT HO / DA01 – Dự án X"},
+    {"label": "Số tiền", "value": "125.000.000 VND"},
+    {"label": "Nội dung, lý do", "value": "Thanh toán đợt 2 theo tiến độ <hợp đồng> & phụ lục"},
+    {"label": "Hạn duyệt", "value": "10/12/2026"}
+  ],
+  "steps": [
+    {"name": "Trưởng phòng", "approver": "Lê Văn C", "date": "03/12/2026", "note": "Đồng ý."},
+    {"name": "Kế toán trưởng", "approver": "Phạm Thị D", "date": "04/12/2026", "note": ""}
+  ]
+}
