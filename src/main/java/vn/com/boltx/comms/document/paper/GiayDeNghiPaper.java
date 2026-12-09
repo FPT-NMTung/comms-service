@@ -40,13 +40,13 @@ public class GiayDeNghiPaper implements Paper {
 
 	private static final Kind PAYMENT = new Kind("GIẤY ĐỀ NGHỊ THANH TOÁN", "Lý do thanh toán", "Danh mục thanh toán",
 			"Tổng giá trị thanh toán", "thanh toán",
-			"Trên cơ sở các qui định quản lý tài chính về chi phí và những phát sinh thực tế. Tôi xin được đề nghị thanh toán như sau:");
+			"Trên cơ sở các quy định quản lý tài chính về chi phí và những phát sinh thực tế. Tôi xin được đề nghị thanh toán như sau:");
 	private static final Kind ADVANCE = new Kind("GIẤY ĐỀ NGHỊ TẠM ỨNG", "Lý do tạm ứng", "Danh mục tạm ứng",
 			"Tổng giá trị tạm ứng", "được tạm ứng",
-			"Trên cơ sở các qui định quản lý tài chính, quản lý tạm ứng, tôi xin đề nghị tạm ứng với các nội dung như sau:");
+			"Trên cơ sở các quy định quản lý tài chính, quản lý tạm ứng, tôi xin đề nghị tạm ứng với các nội dung như sau:");
 	private static final Kind SETTLEMENT = new Kind("GIẤY ĐỀ NGHỊ HOÀN ỨNG", "Lý do hoàn ứng", "Danh mục đã chi",
 			"Tổng giá trị thanh toán", "hoàn ứng",
-			"Trên cơ sở các qui định quản lý tài chính, quản lý tạm ứng và chứng từ chi thực tế. Tôi xin được hoàn ứng như sau:");
+			"Trên cơ sở các quy định quản lý tài chính, quản lý tạm ứng và chứng từ chi thực tế. Tôi xin được hoàn ứng như sau:");
 
 	@Override
 	public String template() {
