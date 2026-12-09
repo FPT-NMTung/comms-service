@@ -150,6 +150,7 @@ Mẫu thư (`mail/`), mẫu PDF (`pdf/`), các trường bắt buộc (`*.requir
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | `jdbc:postgresql://127.0.0.1:5433/scratch` / `approval` / `approval` | Database chứa `<schema>.outbox` |
+| `DB_INIT_SQL` / `DB_MIN_IDLE` / `DB_APP_NAME` | `SET idle_session_timeout = 0` / `2` / `comms-service` | Mỗi kết nối tự tắt `idle_session_timeout` (server cắt phiên rảnh sau 30 giây, ngắn hơn mức ping tối thiểu 30 giây của Hikari, nên lần ping nào cũng gặp kết nối chết và ghi WARN `Failed to validate connection`); giữ 2 kết nối rảnh; tên hiện ở `application_name` trong `pg_stat_activity`. Cần Postgres 14 trở lên, server cũ đặt `DB_INIT_SQL="SELECT 1"` |
 | `PORT` | `8081` | Cổng HTTP (health, ping) |
 | `OUTBOX_ENABLED` | `true` | `false`: không quét |
 | `OUTBOX_SCHEMA` | `approval` | Schema của bảng outbox |
