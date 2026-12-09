@@ -1,0 +1,100 @@
+{
+ "steps": [
+  {
+   "date": "08/12/2026",
+   "name": "Mạc Văn Thắng",
+   "unit": "Phòng S108",
+   "heading": "Trưởng phòng",
+   "step_no": 1,
+   "position": "",
+   "role_code": null,
+   "signed_at": "08/12/2026 11:00"
+  },
+  {
+   "date": "08/12/2026",
+   "name": "Võ Thanh Mai",
+   "unit": "",
+   "heading": "Ban kiểm toán",
+   "step_no": 2,
+   "position": "",
+   "role_code": "BKT",
+   "signed_at": "08/12/2026 12:00"
+  },
+  {
+   "date": "08/12/2026",
+   "name": "Hoàng Thu Hà",
+   "unit": "",
+   "heading": "Kế toán trưởng",
+   "step_no": 3,
+   "position": "Kiến trúc sư",
+   "role_code": "KTT.BOLT-HOLDINGS",
+   "signed_at": "08/12/2026 13:00"
+  },
+  {
+   "date": "08/12/2026",
+   "name": "Đặng Hoàng Nam",
+   "unit": "",
+   "heading": "Giám đốc",
+   "step_no": 4,
+   "position": "",
+   "role_code": "GD",
+   "signed_at": "08/12/2026 14:00"
+  }
+ ],
+ "company": "Bolt Holdings",
+ "payload": {
+  "basis": "Tờ trình",
+  "payee_name": "Công ty Vật tư A",
+  "advance_ref": "TU-01",
+  "money_lines": [
+   {
+    "note": "Đợt 1",
+    "unit": "m",
+    "quantity": 2,
+    "vat_rate": "10",
+    "unit_price": 1500000,
+    "description": "Ống HDPE D110",
+    "document_no": "HĐ 12"
+   },
+   {
+    "unit": "chuyến",
+    "quantity": "1",
+    "vat_rate": "KCT",
+    "unit_price": "500000",
+    "description": "Phí vận chuyển"
+   },
+   {
+    "quantity": "abc",
+    "unit_price": "1.000.000",
+    "description": "Dòng gõ sai"
+   }
+  ],
+  "basis_number": "TTR-01",
+  "payee_account": "0123456789",
+  "tracking_code": "QL-77",
+  "transfer_date": "2026-12-17",
+  "receive_method": "Chuyển khoản",
+  "recipient_bank": "VCB Hải Phòng",
+  "contract_number": "12/2026/HĐ",
+  "transfer_content": "Thanh toán HĐ 12",
+  "requester_position": "Chuyên viên mua hàng",
+  "requester_department": "Ban Mua hàng",
+  "applied_advance_amount": 1000000
+ },
+ "project": "Dự án Hải Phòng",
+ "request": {
+  "note": "Gấp",
+  "title": "Luồng duyệt Đề nghị thanh toán",
+  "amount": 3800000,
+  "currency": null,
+  "created_at": "2026-12-08T03:15:00Z",
+  "request_no": "PD2026-000132",
+  "submitted_at": "2026-12-08T03:20:00Z"
+ },
+ "variant": "PAYMENT",
+ "requester": {
+  "name": "Trần Quốc Bảo",
+  "unit": null,
+  "position": null
+ }
+}

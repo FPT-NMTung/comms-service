@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title th:text="${d.title}">Giấy đề nghị</title>
+  <style th:utext="${css}"></style>
+  <style>
+    body { font-size: 10.5pt; line-height: 1.22; color: #000000; }
+    p { margin: 0 0 2pt 0; }
+    .hd { width: 100%; border-collapse: collapse; }
+    .hd td { width: 50%; text-align: center; vertical-align: top; font-weight: bold; font-size: 10.5pt; padding: 0; }
+    .motto { text-decoration: underline; }
+    .date { text-align: right; font-style: italic; margin: 6pt 24pt 0 0; }
+    h1 { color: #000000; font-size: 15pt; letter-spacing: 0.5pt; margin: 10pt 0 2pt 0; }
+    .to { text-align: center; margin: 0 0 10pt 0; }
+    table.grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9pt; line-height: 1.25; margin: 6pt 0 4pt 0; }
+    table.grid th, table.grid td { border: 0.75pt solid #000000; padding: 2pt 3pt; vertical-align: middle; }
+    table.grid th { background-color: #f2f2f2; text-align: center; font-weight: bold; }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .amounts { width: 100%; border-collapse: collapse; margin: 4pt 0; }
+    .amounts td { border-bottom: 0.5pt dotted #999999; padding: 2pt 0; }
+    h2 { font-size: 11pt; color: #000000; margin: 6pt 0 1pt 0; }
+    h2 i { font-weight: normal; font-size: 10pt; }
+    .ind { padding-left: 14pt; }
+    .ask { font-style: italic; margin: 10pt 0 4pt 0; }
+    .sig { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8pt; page-break-inside: avoid; }
+    .sig td { text-align: center; vertical-align: top; padding: 0 3pt; }
+    .sig .h { font-weight: bold; font-size: 9pt; height: 20pt; }
+    .stamp { border: 0.75pt solid #21a336; border-left: 3pt solid #21a336; padding: 3pt 4pt; margin: 4pt 0;
+             text-align: left; color: #1d2f9f; font-size: 7.5pt; line-height: 1.35; }
+    .stamp .ok { color: #21a336; font-weight: bold; }
+    .sd { text-align: left; font-size: 8.5pt; }
+    .ref { margin-top: 10pt; }
+    .others { margin-top: 6pt; font-size: 8pt; color: #1d3fbf; }
+  </style>
+</head>
+<body>
+
+  <table class="hd">
+    <tr>
+      <td th:text="${d.company}"></td>
+      <td>
+        <div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+        <div class="motto">Độc lập - Tự do - Hạnh phúc</div>
+      </td>
+    </tr>
+  </table>
+  <p class="date" th:text="${d.date_line}"></p>
+
+  <h1 th:text="${d.title}"></h1>
+  <p class="to">Kính gửi: <b th:text="${d.to}"></b></p>
+
+  <p><b>Tên tôi là:</b> <span th:text="${d.requester}"></span></p>
+  <p><b>Chức vụ:</b> <span th:text="${d.position}"></span></p>
+  <p><b>Nhân sự thuộc bộ phận, phòng ban:</b> <span th:text="${d.department}"></span></p>
+  <p th:if="${!#strings.isEmpty(d.project)}"><b>Dự án:</b> <span th:text="${d.project}"></span></p>
+  <p th:text="${d.intro}"></p>
+  <p><b th:text="${d.reason_label + ':'}"></b> <span th:text="${d.reason}"></span></p>
+
+  <table class="grid">
+    <thead>
+      <tr>
+        <th style="width: 5%">STT</th>
+        <th style="width: 21%" th:text="${d.table.item}"></th>
+        <th style="width: 7%">Đơn vị tính</th>
+        <th style="width: 7%">Số lượng</th>
+        <th style="width: 11%">Đơn giá</th>
+        <th style="width: 12%">Tổng giá trị trước VAT</th>
+        <th style="width: 10%">Tiền VAT</th>
+        <th style="width: 12%" th:text="${d.table.total_label}"></th>
+        <th>Ghi chú</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="l : ${d.table.lines}">
+        <td class="c" th:text="${l.no}"></td>
+        <td th:text="${l.description}"></td>
+        <td class="c" th:text="${l.unit}"></td>
+        <td class="r" th:text="${l.quantity}"></td>
+        <td class="r" th:text="${l.unit_price}"></td>
+        <td class="r" th:text="${l.subtotal}"></td>
+        <td class="r" th:text="${l.vat}"></td>
+        <td class="r" th:text="${l.total}"></td>
+        <td th:text="${l.note}"></td>
+      </tr>
+      <tr>
+        <th colspan="3" th:text="${'Tổng cộng (' + d.table.currency + ')'}"></th>
+        <td class="r" th:text="${d.table.quantity}"></td>
+        <td></td>
+        <td class="r"><b th:text="${d.table.subtotal}"></b></td>
+        <td class="r"><b th:text="${d.table.vat}"></b></td>
+        <td class="r"><b th:text="${d.table.total}"></b></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><b>Bằng chữ:</b> <i th:text="${d.words}"></i></p>
+
+  <table class="amounts" th:if="${d.advance != null and d.advance.show}">
+    <tr><td th:text="${d.advance.label}"></td><td class="r"><b th:text="${d.advance.amount}"></b></td></tr>
+    <tr><td>Số tiền còn được thanh toán/ hoàn lại</td><td class="r"><b th:text="${d.advance.remain}"></b></td></tr>
+  </table>
+
+  <div th:if="${d.transfer != null and d.transfer.show}">
+    <h2>Thông tin chuyển khoản <i>(nếu thanh toán bằng chuyển khoản tới nhà cung cấp, đối tác)</i></h2>
+    <p class="ind">Ngày đề nghị chuyển khoản: <span th:text="${d.transfer.date}"></span></p>
+    <p class="ind">Tên đối tượng chuyển khoản đến: <span th:text="${d.transfer.payee}"></span></p>
+    <p class="ind">Tài khoản số: <span th:text="${d.transfer.account}"></span></p>
+    <p class="ind">Ngân hàng / chi nhánh nhận: <span th:text="${d.transfer.bank}"></span></p>
+    <p class="ind">Số tiền đề nghị chuyển: <b th:text="${d.transfer.amount}"></b></p>
+    <p class="ind">Bằng chữ: <i th:text="${d.transfer.words}"></i></p>
+    <p class="ind">Nội dung chuyển khoản: <span th:text="${d.transfer.content}"></span></p>
+  </div>
+  <p th:if="${d.cash != null and d.cash.show}"><b>Số tiền đề nghị chi tiền mặt:</b> <b th:text="${d.cash.amount}"></b></p>
+
+  <h2>Thông tin bổ sung</h2>
+  <p class="ind" th:each="x : ${d.extra}" th:text="${x}"></p>
+
+  <p class="ask" th:text="${d.closing}"></p>
+
+  <table class="sig">
+    <tr>
+      <td th:each="s : ${d.signers}">
+        <div class="h" th:text="${s.heading}"></div>
+        <div class="stamp">
+          <div class="ok">ĐÃ KÝ ĐIỆN TỬ</div>
+          <div th:text="${'Ký bởi: ' + s.name}"></div>
+          <div th:text="${'Ngày ký: ' + s.signed_at}"></div>
+          <div th:text="${'Chức vụ: ' + s.position}"></div>
+          <div th:text="${'Đơn vị: ' + s.unit}"></div>
+        </div>
+        <div class="sd" th:text="${s.date_label + ': ' + s.date}"></div>
+      </td>
+    </tr>
+  </table>
+
+  <p class="ref"><b>Mã số quản lý:</b> <span th:text="${d.tracking_code}"></span></p>
+  <p class="others" th:if="${!#strings.isEmpty(d.others)}" th:text="${'Phê duyệt điện tử các bước khác: ' + d.others}"></p>
+
+</body>
+</html>

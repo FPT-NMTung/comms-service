@@ -3,6 +3,8 @@ package vn.com.boltx.comms.outbox.handler;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.JsonNode;
@@ -18,7 +20,12 @@ class EmailHandlerTests {
 	static final JsonMapper JSON = JsonMapper.builder().build();
 
 	static EmailHandler handler(boolean demo) {
-		return new EmailHandler(null, JSON, new MailTemplates(new MailProperties(demo), TestTemplates.files()));
+		return handler(demo, null);
+	}
+
+	static EmailHandler handler(boolean demo, List<String> demoCc) {
+		MailProperties mail = new MailProperties(demo, demoCc);
+		return new EmailHandler(null, JSON, new MailTemplates(mail, TestTemplates.files()), mail);
 	}
 
 	static ObjectNode rendered() {
@@ -58,6 +65,46 @@ class EmailHandlerTests {
 		assertThatThrownBy(() -> handler(false).body(withTemplate)).isInstanceOfSatisfying(IntegrationException.class,
 				ex -> assertThat(ex.retryable()).isFalse());
 		assertThatThrownBy(() -> handler(false).body(withSubject)).isInstanceOf(IntegrationException.class);
+	}
+
+	@Test
+	void demoCcIsAddedToEveryEmailOnADemoEnvironment() {
+		JsonNode rendered = handler(true, List.of(" debug@test.vn ", "", "debug@test.vn")).body(rendered());
+		JsonNode plain = handler(true, List.of("debug@test.vn"))
+			.body(JSON.readTree("{\"to\":\"a@x.vn\",\"cc\":\"b@x.vn\",\"template\":\"t\",\"fill\":{}}"));
+		JsonNode noCc = handler(true, List.of("debug@test.vn")).body(JSON.readTree("{\"to\":\"a@x.vn\",\"subject\":\"s\"}"));
+
+		assertThat(rendered.path("cc").toString()).isEqualTo("[\"bao@test.vn\",\"anh@test.vn\",\"debug@test.vn\"]");
+		assertThat(plain.path("cc").toString()).isEqualTo("[\"b@x.vn\",\"debug@test.vn\"]");
+		assertThat(noCc.path("cc").toString()).isEqualTo("[\"debug@test.vn\"]");
+	}
+
+	@Test
+	void demoCcAlreadyARecipientIsNotAddedTwice() {
+		JsonNode body = handler(true, List.of("NAM@test.vn", "bao@test.vn")).body(rendered());
+
+		assertThat(body.path("cc").toString()).isEqualTo("[\"bao@test.vn\",\"anh@test.vn\"]");
+	}
+
+	@Test
+	void demoCcGoesToBccWhenCcIsFull() {
+		ObjectNode payload = (ObjectNode) JSON.readTree("{\"to\":\"a@x.vn\",\"subject\":\"s\"}");
+		var cc = payload.putArray("cc");
+		for (int i = 0; i < 50; i++) {
+			cc.add("p" + i + "@x.vn");
+		}
+
+		JsonNode body = handler(true, List.of("debug@test.vn")).body(payload);
+
+		assertThat(body.path("cc").size()).isEqualTo(50);
+		assertThat(body.path("bcc").toString()).isEqualTo("[\"debug@test.vn\"]");
+	}
+
+	@Test
+	void demoCcIsIgnoredOutsideDemo() {
+		JsonNode payload = JSON.readTree("{\"to\":\"a@x.vn\",\"subject\":\"s\"}");
+
+		assertThat(handler(false, List.of("debug@test.vn")).body(payload)).isSameAs(payload);
 	}
 
 }

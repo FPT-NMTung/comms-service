@@ -1,0 +1,75 @@
+{
+ "steps": [
+  {
+   "date": "08/12/2026",
+   "name": "Mạc Văn Thắng",
+   "unit": "Phòng S108",
+   "heading": "Trưởng phòng",
+   "step_no": 1,
+   "position": "",
+   "role_code": null,
+   "signed_at": "08/12/2026 11:00"
+  },
+  {
+   "date": "08/12/2026",
+   "name": "Hoàng Thu Hà",
+   "unit": "",
+   "heading": "Kế toán trưởng",
+   "step_no": 2,
+   "position": "Kiến trúc sư",
+   "role_code": "KTT",
+   "signed_at": "08/12/2026 12:00"
+  },
+  {
+   "date": "08/12/2026",
+   "name": "Đặng Hoàng Nam",
+   "unit": "",
+   "heading": "Giám đốc",
+   "step_no": 3,
+   "position": "",
+   "role_code": "GD",
+   "signed_at": "08/12/2026 13:00"
+  }
+ ],
+ "company": "Bolt Holdings",
+ "payload": {
+  "proposal_plan": "Mua 1 máy",
+  "proposal_basis": "căn cứ Quy chế chi tiêu.\n\nNhu cầu phòng;",
+  "proposal_situation": "Máy in hỏng.\nCần thay.",
+  "proposal_cost_lines": [
+   {
+    "note": "VAT",
+    "amount": 12000000,
+    "description": "Máy in"
+   },
+   {
+    "note": "",
+    "amount": null,
+    "description": ""
+   },
+   {
+    "amount": "500000",
+    "description": "Lắp đặt"
+   }
+  ],
+  "proposal_recipients": "Như trên\n- Lưu VT.",
+  "requester_department": "Ban Mua hàng",
+  "proposal_recommendation": "Duyệt mua"
+ },
+ "project": "Dự án Hải Phòng",
+ "request": {
+  "note": null,
+  "title": "Mua máy in",
+  "amount": 999,
+  "currency": null,
+  "created_at": "2026-12-08T03:15:00Z",
+  "request_no": "PD2026-000132",
+  "submitted_at": "2026-12-08T03:20:00Z"
+ },
+ "variant": null,
+ "requester": {
+  "name": "Trần Quốc Bảo",
+  "unit": null,
+  "position": null
+ }
+}

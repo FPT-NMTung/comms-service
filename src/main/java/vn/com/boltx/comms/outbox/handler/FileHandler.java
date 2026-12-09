@@ -29,7 +29,7 @@ import vn.com.boltx.comms.outbox.OutboxMessage;
 import vn.com.boltx.comms.outbox.OutboxStore;
 
 /**
- * Channel FILE, type GENERATE_PDF: payload {template, version, file_name, data, cms?}. With CMS configured the PDF
+ * Channel FILE, type GENERATE_PDF: payload {template, version, file_name, data, fallback?, cms?} (DocumentService). With CMS configured the PDF
  * becomes a document there, in the folders {@code cms.folder} names (see README); a row without {@code cms} goes to
  * "Chưa phân loại" / month. Without CMS the PDF is written to the output folder (same name again overwrites it, so a retry
  * is harmless).
@@ -78,8 +78,7 @@ public class FileHandler implements OutboxHandler {
 		if (cms != null && isDone(message)) {
 			return;
 		}
-		byte[] pdf = documents.render(payload.path("template").asString(""), payload.path("version").asInt(0),
-				payload.path("data"));
+		byte[] pdf = documents.render(payload);
 		if (cms != null) {
 			cms.store(request(payload, fileName), pdf, new RowProgress(message));
 			return;

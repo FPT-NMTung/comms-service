@@ -20,7 +20,7 @@ class MailTemplatesTests {
 	static final String NOTICE = "Hệ thống Phê duyệt đang trong giai đoạn chạy thử";
 
 	static MailTemplates templates(boolean demo) {
-		return new MailTemplates(new MailProperties(demo), TestTemplates.files());
+		return new MailTemplates(new MailProperties(demo, null), TestTemplates.files());
 	}
 
 	static ObjectNode sample() {
@@ -77,6 +77,38 @@ class MailTemplatesTests {
 		assertThatThrownBy(() -> templates.render("khong_co", 1, sample())).isInstanceOfSatisfying(
 				IntegrationException.class, ex -> assertThat(ex.retryable()).isFalse());
 		assertThatThrownBy(() -> templates.render("../pdf", 1, sample())).isInstanceOf(IntegrationException.class);
+	}
+
+	@Test
+	void aDescriptionMarkedHtmlKeepsItsFormattingButNothingUnsafe() {
+		ObjectNode data = sample();
+		ObjectNode field = ((tools.jackson.databind.node.ArrayNode) data.get("fields")).addObject();
+		field.put("label", "Nội dung, lý do").put("html", true).put("value",
+				"<p>Thanh toán <b>đợt 2</b></p><script>alert(1)</script><p onclick=\"x()\" style=\"color:red\">theo "
+						+ "<a href=\"javascript:x()\">tiến độ</a></p><ul><li>Hợp đồng</li></ul><img src=\"http://x/y.png\">");
+
+		for (String code : new String[] { "email_buoc_cuoi", "email_phieu_da_duyet" }) {
+			ObjectNode d = code.equals("email_buoc_cuoi") ? data
+					: (ObjectNode) JSON.readTree(TestTemplates.text("mail/" + code + "/v1.sample.json"));
+			if (d != data) {
+				((tools.jackson.databind.node.ArrayNode) d.get("fields")).add(field.deepCopy());
+			}
+			String html = templates(false).render(code, 1, d).html();
+
+			assertThat(html).as(code)
+					.contains("<p style=\"margin:0 0 6px\">Thanh toán <b>đợt 2</b></p>")
+					.contains("<ul style=\"margin:0 0 6px;padding-left:20px\"><li>Hợp đồng</li></ul>")
+					.contains("theo <a rel=\"nofollow\">tiến độ</a>")
+					.doesNotContain("<script", "alert(1)", "onclick", "color:red", "javascript:", "<img")
+					.contains("theo tiến độ &lt;hợp đồng&gt; &amp; phụ lục");
+		}
+	}
+
+	@Test
+	void cleaningLeavesNothingForAnEmptyEditor() {
+		assertThat(MailHtml.clean("<p><br></p>")).isEmpty();
+		assertThat(MailHtml.clean(null)).isEmpty();
+		assertThat(MailHtml.clean("Chỉ chữ & ký hiệu <")).isEqualTo("Chỉ chữ &amp; ký hiệu &lt;");
 	}
 
 }

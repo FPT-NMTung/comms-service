@@ -35,7 +35,7 @@ class FileHandlerTests {
 	}
 
 	private static FileHandler handler(Path dir) {
-		return new FileHandler(new DocumentService(new PdfTemplates(TestTemplates.files()), DocumentPdfTests.pdf()),
+		return new FileHandler(DocumentPdfTests.documents(),
 				JSON, new FileProperties(dir.toString()), new OutboxProcessorTests.FakeStore(), Optional.empty());
 	}
 

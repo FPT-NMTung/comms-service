@@ -321,7 +321,7 @@ class CmsDocumentsTests {
 	}
 
 	FileHandler handler(List<String> saved) {
-		return new FileHandler(new DocumentService(new PdfTemplates(TestTemplates.files()), DocumentPdfTests.pdf()), json,
+		return new FileHandler(DocumentPdfTests.documents(), json,
 				new FileProperties("unused"), store(saved), cms,
 				Clock.fixed(Instant.parse("2026-12-04T03:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
 	}

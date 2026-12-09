@@ -1,0 +1,54 @@
+{
+  "company": "CÔNG TY CỔ PHẦN BOLT HOLDINGS",
+  "date_line": "Ngày 04 tháng 12 năm 2026",
+  "title": "GIẤY ĐỀ NGHỊ THANH TOÁN",
+  "to": "Chủ tịch HĐQT",
+  "requester": "Trần Quốc Bảo",
+  "position": "Chuyên viên mua hàng",
+  "department": "Ban Mua hàng",
+  "project": "Khu nhà ở Stellar Park",
+  "intro": "Trên cơ sở các qui định quản lý tài chính về chi phí và những phát sinh thực tế. Tôi xin được đề nghị thanh toán như sau:",
+  "reason_label": "Lý do thanh toán",
+  "reason": "Thanh toán đợt 2 hợp đồng cung cấp ống HDPE",
+  "table": {
+    "item": "Danh mục thanh toán",
+    "total_label": "Tổng giá trị thanh toán",
+    "currency": "VND",
+    "lines": [
+      {"no": "1", "description": "Ống HDPE D110 PN10", "unit": "m", "quantity": "120", "unit_price": "185.000", "subtotal": "22.200.000", "vat": "2.220.000", "total": "24.420.000", "note": "Đợt 2 · HĐ 12/2026"},
+      {"no": "2", "description": "Phí vận chuyển đến công trường", "unit": "chuyến", "quantity": "2", "unit_price": "1.500.000", "subtotal": "3.000.000", "vat": "0", "total": "3.000.000", "note": ""}
+    ],
+    "quantity": "122",
+    "subtotal": "25.200.000",
+    "vat": "2.220.000",
+    "total": "27.420.000"
+  },
+  "words": "Hai mươi bảy triệu bốn trăm hai mươi nghìn đồng chẵn",
+  "advance": {"show": true, "label": "Số tiền đã tạm ứng (PD2026-000098)", "amount": "10.000.000", "remain": "17.420.000"},
+  "transfer": {
+    "show": true,
+    "date": "17/12/2026",
+    "payee": "Công ty CP Vật tư Hạ tầng Miền Trung",
+    "account": "0123456789",
+    "bank": "Vietcombank – CN Hải Phòng",
+    "amount": "17.420.000",
+    "words": "Mười bảy triệu bốn trăm hai mươi nghìn đồng chẵn",
+    "content": "Thanh toan dot 2 HD 12/2026"
+  },
+  "cash": {"show": false, "amount": "17.420.000"},
+  "extra": [
+    "1. Theo điều khoản: Hợp đồng số 12/2026/HĐ-BH ký ngày 01/10/2026 giữa Bolt Holdings và Vật tư Miền Trung",
+    "2. Căn cứ: Tờ trình · TTR-2611-7090",
+    "Ghi chú: Cần chuyển trước 20/12/2026"
+  ],
+  "closing": "Kính đề nghị Chủ tịch HĐQT duyệt cho tôi thanh toán. Trân trọng cảm ơn",
+  "signers": [
+    {"heading": "CHỦ TỊCH HĐQT", "name": "Nguyễn Văn An", "position": "Chủ tịch HĐQT", "unit": "Hội đồng quản trị", "signed_at": "08/12/2026 10:15", "date_label": "Ngày phê duyệt", "date": "08/12/2026"},
+    {"heading": "KẾ TOÁN TRƯỞNG", "name": "Phạm Đức Long", "position": "Kế toán trưởng", "unit": "Ban Kế toán", "signed_at": "07/12/2026 16:40", "date_label": "Ngày kiểm tra", "date": "07/12/2026"},
+    {"heading": "PHỤ TRÁCH BỘ PHẬN", "name": "Nguyễn Minh Anh", "position": "Trưởng ban", "unit": "Ban Mua hàng", "signed_at": "05/12/2026 09:02", "date_label": "Ngày xác nhận", "date": "05/12/2026"},
+    {"heading": "NGƯỜI ĐỀ NGHỊ", "name": "Trần Quốc Bảo", "position": "Chuyên viên mua hàng", "unit": "Ban Mua hàng", "signed_at": "04/12/2026 14:20", "date_label": "Ngày đề nghị", "date": "04/12/2026"}
+  ],
+  "others": "Giám đốc tài chính: Võ Thanh Mai – 07/12/2026 17:05; Ban Tài chính: Đặng Hoàng Nam – 08/12/2026 08:30",
+  "tracking_code": "QL-2026-0077",
+  "footer": "Số phiếu PD2026-000132 · Phê duyệt điện tử trên OneBolt"
+}

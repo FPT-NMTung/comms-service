@@ -1,0 +1,31 @@
+{
+  "company": "CÔNG TY CỔ PHẦN BOLT HOLDINGS",
+  "department": "PHÒNG HÀNH CHÍNH",
+  "number": "Số: PD2026-000140",
+  "date_line": "Ngày 04 tháng 12 năm 2026",
+  "title": "TỜ TRÌNH",
+  "subject": "V/v Mua sắm máy in cho Phòng Hành chính",
+  "to": "Chủ tịch",
+  "basis": ["- Căn cứ Quy chế chi tiêu nội bộ năm 2026;", "- Căn cứ kế hoạch mua sắm công cụ dụng cụ quý IV;"],
+  "intro": "Phòng Hành chính kính trình Chủ tịch xem xét nội dung sau:",
+  "situation": ["Máy in khu vực tầng 3 hỏng bo mạch từ tháng 11, chi phí sửa gần bằng máy mới.", "Nhu cầu in hợp đồng, hồ sơ thầu tăng cuối năm."],
+  "plan": ["Mua 01 máy in laser đa năng khổ A3, bảo hành 24 tháng, kèm hộp mực dự phòng."],
+  "costs": {
+    "lines": [
+      {"no": "1", "description": "Máy in laser đa năng A3", "amount": "18.500.000", "note": "Đã gồm VAT"},
+      {"no": "2", "description": "Hộp mực dự phòng", "amount": "2.300.000", "note": ""}
+    ],
+    "total": "20.800.000"
+  },
+  "words": "Hai mươi triệu tám trăm nghìn đồng chẵn",
+  "recommendation": ["Kính đề nghị Chủ tịch phê duyệt chủ trương và kinh phí mua sắm nêu trên."],
+  "closing": "Kính trình Chủ tịch xem xét, phê duyệt./.",
+  "signers": [
+    {"heading": "CHỦ TỊCH", "name": "Nguyễn Văn An", "position": "Chủ tịch HĐQT", "unit": "Hội đồng quản trị", "signed_at": "08/12/2026 10:15", "date_label": "Ngày phê duyệt", "date": "08/12/2026"},
+    {"heading": "TRƯỞNG PHÒNG", "name": "Hoàng Thu Hà", "position": "Trưởng phòng", "unit": "Phòng Hành chính", "signed_at": "05/12/2026 09:02", "date_label": "Ngày duyệt", "date": "05/12/2026"},
+    {"heading": "NGƯỜI TRÌNH", "name": "Lý Văn Tuấn", "position": "Chuyên viên hành chính", "unit": "Phòng Hành chính", "signed_at": "04/12/2026 14:20", "date_label": "Ngày trình", "date": "04/12/2026"}
+  ],
+  "others": "Ban Điều Hành Holding: Đặng Hoàng Nam – 06/12/2026 11:30",
+  "recipients": ["- Như trên;", "- Lưu: HC;"],
+  "footer": "Mẫu TTVH · Số phiếu PD2026-000140 · Phê duyệt điện tử trên OneBolt"
+}

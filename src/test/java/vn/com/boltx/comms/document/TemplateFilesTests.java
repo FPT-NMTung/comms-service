@@ -33,7 +33,7 @@ class TemplateFilesTests {
 	}
 
 	static MailTemplates mail(TemplateFiles files) {
-		return new MailTemplates(new MailProperties(false), files);
+		return new MailTemplates(new MailProperties(false, null), files);
 	}
 
 	@Test
@@ -71,8 +71,8 @@ class TemplateFilesTests {
 				"href=\"https://onebolt-uat.ufznwr.easypanel.host/approval/file/28f6d362-9a6a-4963-bf1e-f203f696e5d4\"");
 
 		data.putNull("file_id");
-		assertThat(mail.render("email_phieu_da_duyet", 1, data).html()).doesNotContain("Tờ trình (PDF)", "/approval/file/")
-				.contains("/approval/approval-boxes");
+		assertThat(mail.render("email_phieu_da_duyet", 1, data).html())
+				.doesNotContain("Tờ trình (PDF)", "/approval/file/", "/approval/approval-boxes", "<a ");
 	}
 
 	@Test

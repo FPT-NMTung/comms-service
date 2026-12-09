@@ -28,7 +28,7 @@ Hai kênh gọi notification service (tài liệu `approval/doc/mail-service-tic
 Service tự xử lý thêm:
 
 - **EMAIL**: bỏ `dry_run` (xem trước sẽ trả `ok` mà không gửi, dòng sẽ bị coi là xong oan); thêm `source_service` (mặc định `NOTIFICATION_SOURCE_SERVICE`) nếu payload chưa có; coi `sent=false` là lỗi.
-- **EMAIL có `render`** `{template, version, data}`: service tự viết thư từ mẫu của mình (`templates/mail/<template>/v<version>.html`, Thymeleaf, style nội dòng; `v<n>.required.txt` là các trường bắt buộc, thiếu thì `FAILED` ngay), thay khối `render` bằng `subject` (lấy từ `data.subject`) và `html` rồi mới gửi. Payload có `render` thì không được có `template`/`subject`/`html`/`text`. `MAIL_DEMO=true` thêm `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo thư thử nghiệm ở đầu thư.
+- **EMAIL có `render`** `{template, version, data}`: service tự viết thư từ mẫu của mình (`templates/mail/<template>/v<version>.html`, Thymeleaf, style nội dòng; `v<n>.required.txt` là các trường bắt buộc, thiếu thì `FAILED` ngay), thay khối `render` bằng `subject` (lấy từ `data.subject`) và `html` rồi mới gửi. Payload có `render` thì không được có `template`/`subject`/`html`/`text`. `MAIL_DEMO=true` thêm `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo thư thử nghiệm ở đầu thư; `MAIL_DEMO_CC` thì được CC vào mọi thư.
 - **NOTIFICATION**: tin đơn chưa có `message_id` thì dùng `id` của dòng outbox, nên gửi lại sau khi mất phản hồi không ra hai dòng hộp thư (chỉ đúng khi `store` là true; `store:false` gửi lại là push lại). Id người nhận không tìm thấy chỉ ghi cảnh báo vào log, dòng vẫn `DONE`.
 
 Phân loại lỗi:
@@ -45,9 +45,9 @@ Chưa dùng `/worker/notification/email-queue`: cửa đó không tự gửi l�
 
 Approval ghi dòng `EMAIL` loại `LAST_STEP` (mẫu `email_buoc_cuoi` v1) khi bước cuối của phiếu mở ra sau khi bước trước đã duyệt: gửi người duyệt bước cuối, CC người lập và những người đã duyệt, tên người gửi là người lập, trả lời về người lập.
 
-Approval ghi dòng `EMAIL` loại `APPROVED` (mẫu `email_phieu_da_duyet` v1) khi phiếu được duyệt xong (người duyệt cuối đã duyệt): gửi người lập, CC những người đã duyệt các bước, gửi từ hộp thư công ty; phiếu có Tờ trình PDF thì approval chờ file lưu xong mới xếp thư và gửi kèm `file_id` (id file trên CMS): nút "Xem Tờ trình" mở `/approval/file/<file_id>`; không có file thì nút "Xem phiếu" mở hộp phê duyệt.
+Approval ghi dòng `EMAIL` loại `APPROVED` (mẫu `email_phieu_da_duyet` v1) khi phiếu được duyệt xong (người duyệt cuối đã duyệt): gửi người lập, CC những người đã duyệt các bước, gửi từ hộp thư công ty; phiếu có giấy in PDF thì approval chờ file lưu xong mới xếp thư và gửi kèm `file_id` (id file trên CMS): nút "Xem Tờ trình" mở `/approval/file/<file_id>`; không có file thì thư không có nút.
 
-**`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data, cms?}`; dựng PDF từ mẫu. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong (mẫu `to_trinh_ho_so`).
+**`FILE`** (loại `GENERATE_PDF`): payload `{template, version, file_name, data, fallback?, cms?}`; dựng PDF từ mẫu. Mẫu có class giấy (`document/paper`, interface `Paper`) thì `data` là phiếu nguyên trạng và class đó dựng dữ liệu cho mẫu; dựng hoặc in không được thì in `fallback` `{template, version, data}` nếu có. Mẫu khác in `data` như được gửi. Approval ghi dòng này khi một luồng Workflow Service được duyệt xong và có giấy: `giay_de_nghi` cho DN_TT / DN_TU / DN_HU (bảng `document_template` bên approval), `to_trinh_van_hanh` cho tờ trình vận hành (`payload.proposal_template = "TTVH"`); luồng khác không có PDF, approval không gửi `fallback`.
 
 - Chưa cấu hình CMS: ghi vào thư mục `FILES_DIR` (mặc định `./files`), cùng tên thì ghi đè nên thử lại không sao.
 - Có CMS (`CMS_URL`, `CMS_TOKEN`, `CMS_ROOT_FOLDER_ID`): đưa PDF thành văn bản trong kho tài liệu CMS, xem mục dưới.
@@ -128,6 +128,12 @@ templates/pdf/
 
 Quốc hiệu và tiêu ngữ cố định trong mẫu; logo ở `templates/logo/bolt-holdings.png`.
 
+### Mẫu `giay_de_nghi` và `to_trinh_van_hanh` v1
+
+Bản in A4 theo thiết kế (màn 17 và 21): Giấy đề nghị thanh toán / tạm ứng / hoàn ứng, và Tờ trình vận hành. Approval gửi phiếu nguyên trạng (`request__document_input`: `variant`, `request`, `company`, `project`, `requester`, `steps`, `payload`); comms đọc payload và tính trong `GiayDeNghiPaper` / `ToTrinhVanHanhPaper` như bản xem trước của FE: thành tiền, VAT (0/5/8/10, khác thì 0), tổng, bằng chữ (`PaperText`), cấn trừ tạm ứng, cột ký. Giá trị người dùng gõ sai được coi là thiếu, không báo lỗi. Mỗi người ký một ô "Ký bởi / Ngày ký / Chức vụ / Đơn vị"; người duyệt không có cột riêng nằm ở dòng `others`. `footer` là chân trang mỗi trang. Dữ liệu đã dựng mẫu ở `v1.sample.json` của từng thư mục; đầu vào mẫu ở `src/test/resources/paper/`.
+
+Thêm một giấy: một class `Paper` (Spring tự nhận theo `template()` + `version()`), thư mục mẫu, `v1.sample.json`, `v1.required.txt` và test; sửa cách tính của giấy là build lại jar. Bên approval thêm giá trị vào check của bảng `document_template` rồi thêm dòng cho mã luồng.
+
 Font phải có tiếng Việt, đặt qua `app.pdf.font-regular|font-bold|font-italic` (mặc định `classpath:fonts/TimesNewRoman-{Regular,Bold,Italic}.ttf`, đã có trong `src/main/resources/fonts/`, chép từ `times.ttf`, `timesbd.ttf`, `timesi.ttf` của Windows; muốn dùng font khác thì trỏ tới `file:/đường/dẫn.ttf`). Thiếu font thì lỗi dứt khoát. Test dùng Times New Roman của Windows.
 
 ### Thư mục mẫu (`TEMPLATE_DIR`)
@@ -155,6 +161,7 @@ Mẫu thư (`mail/`), mẫu PDF (`pdf/`), các trường bắt buộc (`*.requir
 | `NOTIFICATION_URL` / `NOTIFICATION_KEY` | trống | Notification service |
 | `TEMPLATE_DIR` | `templates` | Thư mục mẫu thư, mẫu PDF và logo (xem [Thư mục mẫu](#thư-mục-mẫu-template_dir)) |
 | `MAIL_DEMO` | `false` | `true` trên môi trường thử gửi vào hộp thư thật: thư viết từ mẫu có `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo đây là thư thử nghiệm |
+| `MAIL_DEMO_CC` | trống | Chỉ khi `MAIL_DEMO=true`: các địa chỉ (cách nhau dấu phẩy) được CC vào **mọi** thư gửi đi, để theo dõi môi trường thử. Đã có trong người nhận thì không thêm; `cc` đủ 50 thì vào `bcc` |
 | `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo (khi chưa cấu hình CMS) |
 | `CMS_URL` / `CMS_TOKEN` / `CMS_ROOT_FOLDER_ID` | trống | Kho tài liệu CMS (gốc API, ví dụ `https://<host>/api/cms`; Bearer token; id thư mục gốc "Hồ sơ phê duyệt"). Thiếu một trong ba thì không dùng CMS |
 | `CMS_DOC_TYPE` | `PUBLIC` | `doc_type` mặc định của văn bản |

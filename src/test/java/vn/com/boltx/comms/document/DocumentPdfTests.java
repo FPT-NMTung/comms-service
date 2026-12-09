@@ -30,6 +30,8 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import vn.com.boltx.comms.document.paper.GiayDeNghiPaper;
+import vn.com.boltx.comms.document.paper.ToTrinhVanHanhPaper;
 import vn.com.boltx.comms.integration.common.IntegrationException;
 
 public class DocumentPdfTests {
@@ -45,8 +47,9 @@ public class DocumentPdfTests {
 				new FileSystemResource(new File(dir, "timesbd.ttf")), new FileSystemResource(new File(dir, "timesi.ttf"))));
 	}
 
-	static DocumentService documents() {
-		return new DocumentService(new PdfTemplates(TestTemplates.files()), pdf());
+	public static DocumentService documents() {
+		return new DocumentService(new PdfTemplates(TestTemplates.files()), pdf(),
+				List.of(new GiayDeNghiPaper(), new ToTrinhVanHanhPaper()));
 	}
 
 	static void texts(JsonNode node, List<String> out) {

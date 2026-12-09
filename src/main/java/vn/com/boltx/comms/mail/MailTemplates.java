@@ -16,8 +16,9 @@ import vn.com.boltx.comms.integration.common.IntegrationException;
 /**
  * Writes an e-mail from a template in {@code mail/<code>/v<version>.html} (Thymeleaf HTML, inline styles only: mail
  * readers drop most CSS), read through {@link TemplateFiles} like the PDF templates. {@code .required.txt} lists
- * the fields it cannot do without, nothing is calculated here and every value is escaped. The subject is the data's
- * {@code subject}. In a template the data is {@code d} and {@code demo} says to show the test-environment notice.
+ * the fields it cannot do without, nothing is calculated here and every value is escaped, except an object's
+ * {@code value} next to {@code "html": true} (a request's description, written in the front end's editor): that one is
+ * cleaned by {@link MailHtml} and a template may show it with th:utext. The subject is the data's {@code subject}. In a template the data is {@code d} and {@code demo} says to show the test-environment notice.
  */
 @Component
 public class MailTemplates {
@@ -52,7 +53,7 @@ public class MailTemplates {
 			throw IntegrationException.permanent("Mẫu thư " + name + " thiếu dữ liệu bắt buộc: " + String.join(", ", missing));
 		}
 		Context context = new Context();
-		context.setVariable("d", TemplateData.plain(data));
+		context.setVariable("d", TemplateData.plain(MailHtml.cleanValues(data)));
 		context.setVariable("demo", demo);
 		String html;
 		try {

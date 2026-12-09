@@ -58,6 +58,8 @@ app:
   # company inboxes: "[DEMO] " before the subject and a red notice on top of the e-mail.
   mail:
     demo: ${MAIL_DEMO:false}
+    # Comma separated; with demo true, copied on every e-mail (debug). Ignored when demo is false.
+    demo-cc: ${MAIL_DEMO_CC:}
   # Folder of the e-mail and PDF templates (mail/, pdf/, logo/; the jar has none), read again on every render.
   # Relative to the working directory: the repo's templates/ in dev, the one next to the jar on a server (start.sh).
   templates:
