@@ -20,7 +20,7 @@ class MailTemplatesTests {
 	static final String NOTICE = "Hệ thống Phê duyệt đang trong giai đoạn chạy thử";
 
 	static MailTemplates templates(boolean demo) {
-		return new MailTemplates(new MailProperties(demo, null), TestTemplates.files());
+		return new MailTemplates(new MailProperties(demo, null, "https://onebolt-uat.ufznwr.easypanel.host"), TestTemplates.files());
 	}
 
 	static ObjectNode sample() {
@@ -152,6 +152,18 @@ class MailTemplatesTests {
 		assertThat(templates(false).render("email_nhac_viec", 1, data).html())
 				.doesNotContain("Phiếu chờ Anh/Chị duyệt", "/approval/approval-boxes")
 				.contains("Và <span>5</span> công việc khác.");
+	}
+
+	@Test
+	void theWebUrlComesFromSettingsAndBlankLeavesTheButtonOut() throws Exception {
+		MailTemplates other = new MailTemplates(new MailProperties(false, null, " https://onebolt.vn/ "), TestTemplates.files());
+		assertThat(other.render("email_den_luot_duyet", 1, mailSample("email_den_luot_duyet")).html())
+				.contains("href=\"https://onebolt.vn/approval/approval-boxes\"").doesNotContain("easypanel");
+
+		MailTemplates none = new MailTemplates(new MailProperties(false, null, null), TestTemplates.files());
+		for (String code : new String[] { "email_buoc_cuoi", "email_den_luot_duyet", "email_nhac_viec", "email_phieu_da_duyet" }) {
+			assertThat(none.render(code, 1, mailSample(code)).html()).as(code).doesNotContain("<a ", "/approval/");
+		}
 	}
 
 }

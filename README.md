@@ -163,6 +163,7 @@ Mẫu thư (`mail/`), mẫu PDF (`pdf/`), các trường bắt buộc (`*.requir
 | `TEMPLATE_DIR` | `templates` | Thư mục mẫu thư, mẫu PDF và logo (xem [Thư mục mẫu](#thư-mục-mẫu-template_dir)) |
 | `MAIL_DEMO` | `false` | `true` trên môi trường thử gửi vào hộp thư thật: thư viết từ mẫu có `[DEMO] ` trước tiêu đề và dòng chữ đỏ báo đây là thư thử nghiệm |
 | `MAIL_DEMO_CC` | trống | Chỉ khi `MAIL_DEMO=true`: các địa chỉ (cách nhau dấu phẩy) được CC vào **mọi** thư gửi đi, để theo dõi môi trường thử. Đã có trong người nhận thì không thêm; `cc` đủ 50 thì vào `bcc` |
+| `MAIL_WEB_URL` | trống | Gốc web app mà nút trong thư mở tới (ví dụ `https://onebolt-uat.ufznwr.easypanel.host`, không có `/` cuối); đường dẫn phía sau nằm trong từng mẫu. Trống: thư không có nút |
 | `FILES_DIR` | `./files` | Thư mục ghi file PDF đã tạo (khi chưa cấu hình CMS) |
 | `CMS_URL` / `CMS_TOKEN` / `CMS_ROOT_FOLDER_ID` | trống | Kho tài liệu CMS (gốc API, ví dụ `https://<host>/api/cms`; Bearer token; id thư mục gốc "Hồ sơ phê duyệt"). Thiếu một trong ba thì không dùng CMS |
 | `CMS_DOC_TYPE` | `PUBLIC` | `doc_type` mặc định của văn bản |

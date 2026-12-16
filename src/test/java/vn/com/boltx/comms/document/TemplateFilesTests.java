@@ -33,7 +33,7 @@ class TemplateFilesTests {
 	}
 
 	static MailTemplates mail(TemplateFiles files) {
-		return new MailTemplates(new MailProperties(false, null), files);
+		return new MailTemplates(new MailProperties(false, null, "https://onebolt-uat.ufznwr.easypanel.host"), files);
 	}
 
 	@Test

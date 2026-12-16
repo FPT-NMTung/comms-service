@@ -24,7 +24,7 @@ class EmailHandlerTests {
 	}
 
 	static EmailHandler handler(boolean demo, List<String> demoCc) {
-		MailProperties mail = new MailProperties(demo, demoCc);
+		MailProperties mail = new MailProperties(demo, demoCc, "https://onebolt-uat.ufznwr.easypanel.host");
 		return new EmailHandler(null, JSON, new MailTemplates(mail, TestTemplates.files()), mail);
 	}
 

@@ -18,7 +18,8 @@ import vn.com.boltx.comms.integration.common.IntegrationException;
  * readers drop most CSS), read through {@link TemplateFiles} like the PDF templates. {@code .required.txt} lists
  * the fields it cannot do without, nothing is calculated here and every value is escaped, except an object's
  * {@code value} next to {@code "html": true} (a request's description, written in the front end's editor): that one is
- * cleaned by {@link MailHtml} and a template may show it with th:utext. The subject is the data's {@code subject}. In a template the data is {@code d} and {@code demo} says to show the test-environment notice.
+ * cleaned by {@link MailHtml} and a template may show it with th:utext. The subject is the data's {@code subject}. In a template the data is {@code d}, {@code demo} says to show the test-environment notice and {@code web} is the
+ * root of the web app (blank: no button).
  */
 @Component
 public class MailTemplates {
@@ -32,11 +33,13 @@ public class MailTemplates {
 	private final SpringTemplateEngine engine = new SpringTemplateEngine();
 	private final TemplateFiles files;
 	private final boolean demo;
+	private final String web;
 
 	public MailTemplates(MailProperties properties, TemplateFiles files) {
 		this.files = files;
 		files.configure(engine, BASE, TemplateMode.HTML);
 		this.demo = properties.demo();
+		this.web = properties.webUrl();
 	}
 
 	public Mail render(String code, int version, JsonNode data) {
@@ -55,6 +58,7 @@ public class MailTemplates {
 		Context context = new Context();
 		context.setVariable("d", TemplateData.plain(MailHtml.cleanValues(data)));
 		context.setVariable("demo", demo);
+		context.setVariable("web", web);
 		String html;
 		try {
 			html = engine.process(name, context);
