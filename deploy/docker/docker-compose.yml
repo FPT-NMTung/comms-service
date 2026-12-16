@@ -1,0 +1,28 @@
+# docker compose up -d --build   (needs .env next to this file: cp .env.example .env)
+services:
+  comms-service:
+    build: .
+    image: comms-service:${COMMS_TAG:-latest}
+    container_name: comms-service
+    env_file: .env
+    ports:
+      - "${HOST_PORT:-8081}:8081"
+    volumes:
+      # Templates are read on every render: editing ./templates counts at once, no restart.
+      - ./templates:/app/templates:ro
+      # PDFs kept here only when CMS is not configured.
+      - comms-files:/app/files
+    # Lets DB_URL / NOTIFICATION_URL / CMS_URL reach services on the Docker host as host.docker.internal.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # A poll that is sending may take up to 90 s to finish (spring.task.scheduling.shutdown).
+    stop_grace_period: 2m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "7"
+
+volumes:
+  comms-files:

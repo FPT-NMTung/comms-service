@@ -36,3 +36,7 @@ build/
 .env
 logs/
 *.log
+
+### Docker build context ###
+deploy/docker/*.jar
+deploy/docker/templates/

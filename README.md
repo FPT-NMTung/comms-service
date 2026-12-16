@@ -180,6 +180,15 @@ Database cần bảng theo `approval/database/table/outbox.sql`; service chỉ �
 
 Trên server: chép jar, `deploy/*` và thư mục `templates/` vào một thư mục, `cp .env.example .env && chmod 600 .env`, rồi `./start.sh`, `./restart.sh`, `./stop.sh` (giống gateway). Log ở `logs/comms-service.log`.
 
+Bằng Docker (`deploy/docker/`):
+
+```bash
+./mvnw clean package && cp target/comms-service-0.0.1-SNAPSHOT.jar deploy/docker/ && cp -r templates deploy/docker/
+cd deploy/docker && cp .env.example .env && docker compose up -d --build
+```
+
+`templates/` được mount chỉ đọc, sửa là có hiệu lực ngay. DB cùng máy: `host.docker.internal`.
+
 Kiểm tra: `GET /actuator/health`, `GET /api/v1/system/ping`. Dòng kẹt xem bằng:
 
 ```sql
