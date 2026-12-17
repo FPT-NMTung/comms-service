@@ -12,7 +12,7 @@
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:12px;font-family:Arial,Helvetica,sans-serif">
 <tr th:if="${demo}"><td style="padding:20px 32px 0 32px;font-size:14px;line-height:21px;font-weight:bold;color:#dc2626">Hệ thống Phê duyệt đang trong giai đoạn chạy thử. Email này chỉ nhằm mục đích kiểm tra, không yêu cầu Anh/Chị xử lý.</td></tr>
 <tr><td style="padding:24px 32px 28px 32px;font-size:15px;line-height:24px;color:#1f2937">
-<p style="margin:0 0 16px">Kính gửi Anh/Chị <b th:text="${d.name}">Nguyễn Văn A</b>,</p>
+<p style="margin:0 0 16px">Kính gửi <th:block th:if="${!#strings.isEmpty(d.greeting)}"><b th:text="${d.greeting}">Trưởng phòng Nguyễn Văn A</b></th:block><th:block th:if="${#strings.isEmpty(d.greeting)}">Anh/Chị <b th:text="${d.name}">Nguyễn Văn A</b></th:block>,</p>
 <p style="margin:0 0 20px">Hệ thống Phê duyệt xin gửi Anh/Chị những việc đang chờ xử lý tính đến ngày <span th:text="${d.day}">09/12/2026</span>.</p>
 
 <th:block th:if="${d.request_count != null and d.request_count != '0'}">

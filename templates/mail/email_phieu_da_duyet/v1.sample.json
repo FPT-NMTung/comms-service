@@ -1,6 +1,7 @@
 {
   "subject": "Phiếu PD2026-000132 đã được phê duyệt – Đề nghị thanh toán hợp đồng ABC",
   "requester": "Nguyễn Văn A",
+  "greeting": "Chuyên viên mua hàng Nguyễn Văn A",
   "fields": [
     {"label": "Mã phiếu", "value": "PD2026-000132"},
     {"label": "Tiêu đề", "value": "Đề nghị thanh toán hợp đồng ABC"},

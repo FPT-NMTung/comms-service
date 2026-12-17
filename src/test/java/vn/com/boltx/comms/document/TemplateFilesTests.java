@@ -39,7 +39,7 @@ class TemplateFilesTests {
 	@Test
 	void aChangedTemplateCountsAtTheNextRender(@TempDir Path dir) throws Exception {
 		MailTemplates mail = mail(copy(dir));
-		assertThat(mail.render("email_buoc_cuoi", 1, mailSample()).html()).contains("Kính gửi Anh/Chị");
+		assertThat(mail.render("email_buoc_cuoi", 1, mailSample()).html()).contains("Kính gửi <b>Kế toán trưởng Trần Văn B</b>");
 
 		Files.writeString(dir.resolve(MAIL), "<p>Bản sửa: <b th:text=\"${d.requester}\"></b></p>");
 		assertThat(mail.render("email_buoc_cuoi", 1, mailSample()).html()).isEqualTo("<p>Bản sửa: <b>Nguyễn Văn A</b></p>");
@@ -66,7 +66,7 @@ class TemplateFilesTests {
 		ObjectNode data = (ObjectNode) JSON.readTree(TestTemplates.text("mail/email_phieu_da_duyet/v1.sample.json"));
 		MailTemplates.Mail sent = mail.render("email_phieu_da_duyet", 1, data);
 		assertThat(sent.subject()).isEqualTo("Phiếu PD2026-000132 đã được phê duyệt – Đề nghị thanh toán hợp đồng ABC");
-		assertThat(sent.html()).contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>", "phê duyệt hoàn tất", "Ngày hoàn tất",
+		assertThat(sent.html()).contains("Kính gửi <b>Chuyên viên mua hàng Nguyễn Văn A</b>", "phê duyệt hoàn tất", "Ngày hoàn tất",
 				"Trần Văn B", "Thanh toán đợt 2 theo tiến độ &lt;hợp đồng&gt; &amp; phụ lục", "Tờ trình (PDF)",
 				"href=\"https://onebolt-uat.ufznwr.easypanel.host/approval/file/28f6d362-9a6a-4963-bf1e-f203f696e5d4\"");
 

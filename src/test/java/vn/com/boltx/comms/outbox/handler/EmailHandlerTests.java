@@ -50,7 +50,7 @@ class EmailHandlerTests {
 
 		assertThat(body.has("render")).isFalse();
 		assertThat(body.path("subject").asString()).startsWith("[DEMO] Phiếu PD2026-000132 chờ Anh/Chị phê duyệt");
-		assertThat(body.path("html").asString()).contains("Kính gửi Anh/Chị <b>Trần Văn B</b>,");
+		assertThat(body.path("html").asString()).contains("Kính gửi <b>Kế toán trưởng Trần Văn B</b>,");
 		assertThat(body.path("to").toString()).isEqualTo("[\"nam@test.vn\"]");
 		assertThat(body.path("cc").toString()).isEqualTo("[\"bao@test.vn\",\"anh@test.vn\"]");
 		assertThat(body.path("from_name").asString()).isEqualTo("Trần Quốc Bảo");

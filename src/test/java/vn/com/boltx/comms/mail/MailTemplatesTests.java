@@ -33,7 +33,7 @@ class MailTemplatesTests {
 
 		assertThat(mail.subject()).isEqualTo("Phiếu PD2026-000132 chờ Anh/Chị phê duyệt – Đề nghị thanh toán hợp đồng ABC");
 		assertThat(mail.html())
-				.contains("Kính gửi Anh/Chị <b>Trần Văn B</b>,")
+				.contains("Kính gửi <b>Kế toán trưởng Trần Văn B</b>,")
 				.contains("Tôi là <b>Nguyễn Văn A</b> (<span>Phòng Tài chính</span>). Phiếu dưới đây đã được các cấp liên quan")
 				.contains("125.000.000 VND")
 				.contains("theo tiến độ &lt;hợp đồng&gt; &amp; phụ lục")
@@ -58,7 +58,7 @@ class MailTemplatesTests {
 
 	@Test
 	void withoutNamesOrDepartmentTheGreetingStaysShort() {
-		ObjectNode data = sample().put("to_names", "").put("department", "");
+		ObjectNode data = sample().put("to_names", "").put("greeting", "").put("department", "");
 		data.remove("steps");
 
 		String html = templates(false).render("email_buoc_cuoi", 1, data).html();
@@ -142,7 +142,7 @@ class MailTemplatesTests {
 
 		assertThat(mail.subject()).isEqualTo("Nhắc việc ngày 09/12/2026: 2 phiếu chờ duyệt, 3 công việc chưa xong");
 		assertThat(mail.html())
-				.contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>", "Phiếu chờ Anh/Chị duyệt (<span>2</span>)",
+				.contains("Kính gửi <b>Trưởng phòng Nguyễn Văn A</b>", "Phiếu chờ Anh/Chị duyệt (<span>2</span>)",
 						"Tạm ứng công tác &lt;Hà Nội&gt; &amp; Đà Nẵng", "Công việc chưa xong (<span>3</span>)",
 						"<span>01/12/2026</span> (quá hạn)", "/approval/approval-boxes")
 				.doesNotContain("phiếu khác", "công việc khác");
@@ -164,6 +164,21 @@ class MailTemplatesTests {
 		for (String code : new String[] { "email_buoc_cuoi", "email_den_luot_duyet", "email_nhac_viec", "email_phieu_da_duyet" }) {
 			assertThat(none.render(code, 1, mailSample(code)).html()).as(code).doesNotContain("<a ", "/approval/");
 		}
+	}
+
+	@Test
+	void withoutAGreetingTheOldPayloadStillGreetsByName() throws Exception {
+		for (String code : new String[] { "email_buoc_cuoi", "email_den_luot_duyet" }) {
+			ObjectNode data = mailSample(code);
+			data.remove("greeting");
+			assertThat(templates(false).render(code, 1, data).html()).as(code).contains("Kính gửi Anh/Chị <b>Trần Văn B</b>,");
+		}
+		ObjectNode reminder = mailSample("email_nhac_viec");
+		reminder.remove("greeting");
+		assertThat(templates(false).render("email_nhac_viec", 1, reminder).html()).contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>,");
+		ObjectNode approved = mailSample("email_phieu_da_duyet");
+		approved.remove("greeting");
+		assertThat(templates(false).render("email_phieu_da_duyet", 1, approved).html()).contains("Kính gửi Anh/Chị <b>Nguyễn Văn A</b>,");
 	}
 
 }
